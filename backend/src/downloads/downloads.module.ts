@@ -10,7 +10,9 @@ import { TorrentItem } from './torrent-item.entity.js';
 import { TorrentRuntime } from './torrent-runtime.js';
 import { TORRENT_ENGINE } from './torrent-engine.js';
 import { Torrent } from './torrent.entity.js';
-import { WebTorrentEngine } from './webtorrent.engine.js';
+import { ProcessTorrentEngine } from './process.engine.js';
+import { VpnController } from './vpn/vpn.controller.js';
+import { VpnService } from './vpn/vpn.service.js';
 
 @Module({
   imports: [
@@ -20,12 +22,13 @@ import { WebTorrentEngine } from './webtorrent.engine.js';
     JobsModule,
     EventsModule,
   ],
-  controllers: [DownloadsController],
+  controllers: [DownloadsController, VpnController],
   providers: [
     DownloadsService,
     TorrentRuntime,
-    { provide: TORRENT_ENGINE, useClass: WebTorrentEngine },
+    VpnService,
+    { provide: TORRENT_ENGINE, useClass: ProcessTorrentEngine },
   ],
-  exports: [DownloadsService],
+  exports: [DownloadsService, VpnService],
 })
 export class DownloadsModule {}

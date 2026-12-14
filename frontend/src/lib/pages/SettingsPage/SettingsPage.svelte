@@ -20,6 +20,7 @@
 	import { user } from '../../stores/user.store';
 	import Accounts from './Accounts.SettingsPage.svelte';
 	import Downloads from './Downloads.SettingsPage.svelte';
+	import Vpn from './Vpn.SettingsPage.svelte';
 	import Library from './Library.SettingsPage.svelte';
 	interface Props {
 		class?: string;
@@ -259,6 +260,8 @@
 					<Accounts />
 
 					<Downloads />
+
+					<Vpn />
 
 					<Library />
 

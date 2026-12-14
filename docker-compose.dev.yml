@@ -21,6 +21,11 @@ services:
       - /usr/src/app/backend/node_modules
       # Downloads (/data/downloads) and the library folders, on one volume
       - ./data:/data
+    # For the VPN of the torrents
+    cap_add:
+      - NET_ADMIN
+    devices:
+      - /dev/net/tun:/dev/net/tun
 
   frontend:
     build: *build

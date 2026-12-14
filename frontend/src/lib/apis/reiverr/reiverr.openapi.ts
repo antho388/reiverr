@@ -1597,6 +1597,43 @@ export interface TorrentWithItemsDto {
   torrentItems: TorrentItemDto[];
 }
 
+export interface VpnSettingsDto {
+  /** Whether the torrents connect to peers through a VPN Gate server. While the tunnel is down, they connect to nothing. */
+  enabled: boolean;
+  /** The country of the servers to use, as an ISO 3166-1 alpha-2 code such as JP; null is any country */
+  country: string | null;
+}
+
+export interface VpnServerDto {
+  hostName: string;
+  ip: string;
+  country: string;
+  /** ISO 3166-1 alpha-2, as JP */
+  countryCode: string;
+  /** VPN Gate's ranking, higher is better */
+  score: number;
+  /** Milliseconds */
+  ping: number;
+  /** Bits per second */
+  speed: number;
+  sessions: number;
+  /** The server failed to connect or dropped the tunnel lately, and is skipped for a while */
+  failed: boolean;
+}
+
+export interface VpnStatusDto {
+  state: "off" | "connecting" | "connected" | "failed";
+  /** Why this server cannot run the VPN, as a missing capability of its container */
+  unavailable?: string;
+  /** Whether the torrents are kept from any route but the tunnel. While the VPN is enabled and this is false, no torrent starts. */
+  killSwitch: boolean;
+  server?: VpnServerDto;
+  /** @format date-time */
+  connectedAt?: string;
+  /** Why the last attempt failed */
+  error?: string;
+}
+
 export interface PaginatedResponseDto {
   total: number;
   page: number;
@@ -3172,6 +3209,82 @@ export class Api<
         path: `/api/downloads/series/${tmdbId}`,
         method: "GET",
         format: "json",
+        ...params,
+      }),
+
+    /**
+     * No description
+     *
+     * @tags downloads
+     * @name GetVpnSettings
+     * @request GET:/api/downloads/vpn/settings
+     */
+    getVpnSettings: (params: RequestParams = {}) =>
+      this.request<VpnSettingsDto, any>({
+        path: `/api/downloads/vpn/settings`,
+        method: "GET",
+        format: "json",
+        ...params,
+      }),
+
+    /**
+     * No description
+     *
+     * @tags downloads
+     * @name UpdateVpnSettings
+     * @request PUT:/api/downloads/vpn/settings
+     */
+    updateVpnSettings: (data: VpnSettingsDto, params: RequestParams = {}) =>
+      this.request<VpnSettingsDto, any>({
+        path: `/api/downloads/vpn/settings`,
+        method: "PUT",
+        body: data,
+        type: ContentType.Json,
+        format: "json",
+        ...params,
+      }),
+
+    /**
+     * No description
+     *
+     * @tags downloads
+     * @name GetVpnStatus
+     * @request GET:/api/downloads/vpn/status
+     */
+    getVpnStatus: (params: RequestParams = {}) =>
+      this.request<VpnStatusDto, any>({
+        path: `/api/downloads/vpn/status`,
+        method: "GET",
+        format: "json",
+        ...params,
+      }),
+
+    /**
+     * No description
+     *
+     * @tags downloads
+     * @name GetVpnServers
+     * @request GET:/api/downloads/vpn/servers
+     */
+    getVpnServers: (params: RequestParams = {}) =>
+      this.request<VpnServerDto[], any>({
+        path: `/api/downloads/vpn/servers`,
+        method: "GET",
+        format: "json",
+        ...params,
+      }),
+
+    /**
+     * No description
+     *
+     * @tags downloads
+     * @name ReconnectVpn
+     * @request POST:/api/downloads/vpn/reconnect
+     */
+    reconnectVpn: (params: RequestParams = {}) =>
+      this.request<void, any>({
+        path: `/api/downloads/vpn/reconnect`,
+        method: "POST",
         ...params,
       }),
   };

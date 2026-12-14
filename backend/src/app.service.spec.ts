@@ -1,6 +1,7 @@
 import { EntityManager } from '@mikro-orm/sqlite';
 import { AppService } from './app.service.js';
 import { DownloadsService } from './downloads/downloads.service.js';
+import { VpnService } from './downloads/vpn/vpn.service.js';
 import { EventsService } from './events/events.service.js';
 import { JobsService } from './jobs/jobs.service.js';
 import { DeletionService } from './library/deletion.service.js';
@@ -41,6 +42,7 @@ describe('AppService', () => {
         purgeTorrents: step('purge torrents'),
       } as unknown as DownloadsService,
       new EventsService(),
+      { start: step('vpn') } as unknown as VpnService,
     );
   };
 
@@ -49,7 +51,7 @@ describe('AppService', () => {
 
     await service(calls).onApplicationBootstrap();
 
-    expect(calls).toEqual(['requests', 'sweep', 'torrents', 'stamps']);
+    expect(calls).toEqual(['vpn', 'requests', 'sweep', 'torrents', 'stamps']);
   });
 
   it('boots without waiting for the stamps, and when they fail', async () => {

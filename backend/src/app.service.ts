@@ -3,6 +3,7 @@ import { EntityManager } from '@mikro-orm/sqlite';
 import { Injectable, Logger, OnApplicationBootstrap } from '@nestjs/common';
 import { Cron } from '@nestjs/schedule';
 import { DownloadsService } from './downloads/downloads.service.js';
+import { VpnService } from './downloads/vpn/vpn.service.js';
 import { EventsService } from './events/events.service.js';
 import { JobsService } from './jobs/jobs.service.js';
 import { DeletionService } from './library/deletion.service.js';
@@ -32,9 +33,12 @@ export class AppService implements OnApplicationBootstrap {
     private readonly serverLog: ServerLogService,
     private readonly downloads: DownloadsService,
     private readonly events: EventsService,
+    private readonly vpn: VpnService,
   ) {}
 
   async onApplicationBootstrap(): Promise<void> {
+    // Before any torrent starts: with the VPN enabled, the torrents wait for its routing
+    await this.unit(() => this.vpn.start());
     // The requests can be behind after a restart or a migration
     await this.unit(() => this.requests.reconcileAllRequests());
     // A change that was made while the server was down has no job

@@ -35,6 +35,20 @@ export const TORRENT_UPNP = readFlag('TORRENT_UPNP');
 export const TORRENT_NAT_PMP = readFlag('TORRENT_NAT_PMP');
 // Whether the torrent client connects to browser peers, through WebSocket trackers
 export const TORRENT_WEBRTC = readFlag('TORRENT_WEBRTC', true);
+// The user the torrent engine process runs as when the server runs as root,
+// which the VPN routes by: only that user's traffic goes through the tunnel
+export const TORRENT_UID = readId('TORRENT_UID', 7000);
+
+function readId(name: string, defaultValue: number): number {
+  const value = process.env[name];
+  if (!value) return defaultValue;
+
+  const id = Number(value);
+  if (!(Number.isInteger(id) && id > 0)) {
+    throw new Error(`${name} is not a user id: ${value}`);
+  }
+  return id;
+}
 
 function readPort(name: string): number | undefined {
   const value = process.env[name];

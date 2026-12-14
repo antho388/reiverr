@@ -75,6 +75,11 @@ services:
       - /path/to/appdata/config:/config
       - /path/to/data:/data
       # - /path/to/downloads:/data/downloads # Optional
+    # Optional, for the VPN of the torrents (see below)
+    # cap_add:
+    #   - NET_ADMIN
+    # devices:
+    #   - /dev/net/tun:/dev/net/tun
     restart: unless-stopped
 ```
 
@@ -91,6 +96,14 @@ docker run -it --init \
 ```
 
 The `/data` volume holds the downloads (`/data/downloads`) and is meant to hold the media library too, for example `/data/tv` and `/data/movies`. When both are on the same volume, finished downloads are hard linked into the library and take no extra space; across volumes they are copied.
+
+## VPN for torrents
+
+Torrents can connect to peers through a free [VPN Gate](https://www.vpngate.net) server, without an account: enable it in Settings > Server > VPN and pick a country, or let the server pick the best ranked servers of any country. Only the torrents go through the tunnel; the web interface, TMDB and the indexers stay on the server's own connection. When a server fails or drops the tunnel, the next one is tried.
+
+The torrent engine runs in a process of its own user (`TORRENT_UID`, 7000 by default), and routing rules send that user's traffic through the tunnel or nowhere: while the tunnel is down, torrents connect to nothing (kill switch). This needs the container to run as root with the `NET_ADMIN` capability and `/dev/net/tun`, as in the compose example above. The downloads folder is given to that user.
+
+VPN Gate servers are run by volunteers, keep connection logs and are often slow; many block peer-to-peer traffic. The VPN hides your IP address from peers, not what you download from the server's operator.
 
 ## Building from Source
 
