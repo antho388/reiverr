@@ -7,6 +7,12 @@ import { invalidate, queryClient, type MediaType } from './query-client';
 import { requestsChangedKeys } from './requests.queries';
 import { serverKeys } from './server.queries';
 import { storageKeys } from './storage.queries';
+import { user } from '$lib/stores/user.store';
+import { get } from 'svelte/store';
+import {
+	createErrorNotification,
+	createInfoNotification
+} from '$lib/components/Notifications/notification.store';
 
 /** A burst of events from one change becomes one refetch */
 const DEBOUNCE = 250;
@@ -69,5 +75,30 @@ export function connectEvents(session: Session | undefined) {
 		queue(downloadsKeys.torrents(mediaType, tmdbId), catalogKeys.downloads());
 	});
 	events.addEventListener('storage', () => queue(storageKeys.all));
+	events.addEventListener('vpn', (event) => {
+		queue(downloadsKeys.vpn());
+		if (get(user)?.isAdmin) notifyVpn(JSON.parse(event.data));
+	});
 	source = events;
+}
+
+type VpnState = 'off' | 'connecting' | 'connected' | 'failed';
+
+/** Tells an admin when the tunnel of the torrents goes down or comes back */
+function notifyVpn({
+	state,
+	previous,
+	detail
+}: {
+	state: VpnState;
+	previous: VpnState;
+	detail?: string;
+}) {
+	if (state === 'connected' && previous !== 'connected') {
+		createInfoNotification('VPN connected', detail);
+	} else if (state === 'connecting' && previous === 'connected') {
+		createErrorNotification('VPN disconnected: torrents are paused', detail);
+	} else if (state === 'failed') {
+		createErrorNotification('VPN failed: torrents are paused', detail);
+	}
 }

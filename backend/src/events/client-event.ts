@@ -14,4 +14,13 @@ export type ClientEvent =
   /** A torrent of the title changed: its torrent items, its state, or its data */
   | { type: 'downloads'; userId?: never; data: Title }
   /** The quota of the user changed */
-  | { type: 'storage'; userId: string; data: Record<string, never> };
+  | { type: 'storage'; userId: string; data: Record<string, never> }
+  /** The tunnel of the torrents went up, down or off; what the server's admins watch */
+  | { type: 'vpn'; userId?: never; data: VpnEventData };
+
+export interface VpnEventData {
+  state: 'off' | 'connecting' | 'connected' | 'failed';
+  previous: 'off' | 'connecting' | 'connected' | 'failed';
+  /** The server it connected to, or why it went down */
+  detail?: string;
+}

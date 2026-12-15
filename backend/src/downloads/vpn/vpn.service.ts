@@ -6,6 +6,7 @@ import {
 } from '@nestjs/common';
 import * as path from 'node:path';
 import { TORRENT_UID } from '../../consts.js';
+import { EventsService } from '../../events/events.service.js';
 import { SettingsService } from '../../settings/settings.service.js';
 import { OpenVpnTunnel } from './openvpn-tunnel.js';
 import {
@@ -35,6 +36,11 @@ const FAILED_SERVER_TTL = 30 * 60 * 1000;
 const ATTEMPTS = 8;
 const RETRY_DELAY = 5 * 60 * 1000;
 const RECONNECT_DELAY = 5 * 1000;
+/**
+ * The resolvers of the torrent engine while the VPN is enabled. Its traffic
+ * reaches them through the tunnel, or not at all while the tunnel is down.
+ */
+const TUNNEL_DNS_SERVERS = ['1.1.1.1', '9.9.9.9'];
 
 /**
  * The tunnel of the torrents: the torrent engine runs in a process of its
@@ -65,8 +71,12 @@ export class VpnService implements OnApplicationShutdown {
   /** When each server, by IP, last failed */
   private readonly failedServers = new Map<string, number>();
   private changes: Promise<unknown> = Promise.resolve();
+  private dnsListener?: (servers: string[] | null) => void;
 
-  constructor(private readonly settingsService: SettingsService) {}
+  constructor(
+    private readonly settingsService: SettingsService,
+    private readonly events: EventsService,
+  ) {}
 
   /** At boot, before any torrent starts */
   async start(): Promise<void> {
@@ -86,6 +96,16 @@ export class VpnService implements OnApplicationShutdown {
         `The VPN is enabled but cannot protect the torrents: ${this.unavailable ?? this.error ?? 'the routing is not in place'}`,
       );
     }
+  }
+
+  /** The DNS servers of the torrent engine: the tunnel's while the VPN is enabled, else the system's */
+  getTorrentDnsServers(): string[] | null {
+    return this.enabled ? TUNNEL_DNS_SERVERS : null;
+  }
+
+  /** For the torrent engine of this module, which follows the VPN being enabled or disabled */
+  onTorrentDnsChange(listener: (servers: string[] | null) => void): void {
+    this.dnsListener = listener;
   }
 
   getSettings(): Promise<VpnSettingsDto> {
@@ -173,6 +193,7 @@ export class VpnService implements OnApplicationShutdown {
 
   private async enable(): Promise<void> {
     this.enabled = true;
+    this.dnsListener?.(this.getTorrentDnsServers());
     if (this.unavailable) {
       this.fail(this.unavailable);
       return;
@@ -190,6 +211,7 @@ export class VpnService implements OnApplicationShutdown {
 
   private async disable(): Promise<void> {
     this.enabled = false;
+    this.dnsListener?.(null);
     this.generation++;
     clearTimeout(this.retryTimer);
     await this.closeTunnel();
@@ -197,9 +219,9 @@ export class VpnService implements OnApplicationShutdown {
       await removeKillSwitch();
       this.killSwitch = false;
     }
-    this.state = VpnState.Off;
     this.server = undefined;
     this.error = undefined;
+    this.setState(VpnState.Off);
   }
 
   private connectLater(delay: number): void {
@@ -216,8 +238,8 @@ export class VpnService implements OnApplicationShutdown {
 
   private async connect(generation: number): Promise<void> {
     if (generation !== this.generation) return;
-    this.state = VpnState.Connecting;
     this.connectedAt = undefined;
+    this.setState(VpnState.Connecting);
 
     let candidates: VpnGateServer[];
     try {
@@ -252,9 +274,12 @@ export class VpnService implements OnApplicationShutdown {
       }
       this.pendingTunnel = undefined;
       this.tunnel = tunnel;
-      this.state = VpnState.Connected;
       this.connectedAt = new Date();
       this.error = undefined;
+      this.setState(
+        VpnState.Connected,
+        `${server.hostName} (${server.country})`,
+      );
       this.logger.log(
         `VPN: connected to ${server.hostName} (${server.country})`,
       );
@@ -265,7 +290,7 @@ export class VpnService implements OnApplicationShutdown {
         this.failedServers.set(server.ip, Date.now());
         this.error = `${server.hostName}: ${reason}`;
         this.logger.warn(`VPN: the tunnel went down, ${this.error}`);
-        this.state = VpnState.Connecting;
+        this.setState(VpnState.Connecting, reason);
         this.connectLater(RECONNECT_DELAY);
       });
       return;
@@ -314,9 +339,17 @@ export class VpnService implements OnApplicationShutdown {
   }
 
   private fail(error: string): void {
-    this.state = VpnState.Failed;
     this.error = error;
     this.logger.error(`VPN: ${error}`);
+    this.setState(VpnState.Failed, error);
+  }
+
+  /** Tells the clients when the tunnel goes up, down or off, so that they need not poll */
+  private setState(state: VpnState, detail?: string): void {
+    const previous = this.state;
+    this.state = state;
+    if (state === previous && state !== VpnState.Failed) return;
+    this.events.emit({ type: 'vpn', data: { state, previous, detail } });
   }
 
   private toServerDto(server: VpnGateServer): VpnServerDto {

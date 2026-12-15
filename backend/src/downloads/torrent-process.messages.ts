@@ -11,6 +11,8 @@ export type EngineCommand =
     }
   | { type: 'setWantedFiles'; id: number; indexes: number[] }
   | { type: 'destroy'; id: number }
+  /** The DNS servers to resolve names with, reached through the VPN; null is the system's resolver */
+  | { type: 'setDnsServers'; servers: string[] | null }
   | { type: 'shutdown' };
 
 /** What the torrent engine process tells the server */

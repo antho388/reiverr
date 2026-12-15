@@ -111,7 +111,15 @@ export class ProcessTorrentEngine
   private readonly destroying = new Map<number, () => void>();
   private nextId = 1;
 
-  constructor(private readonly vpnService: VpnService) {}
+  constructor(private readonly vpnService: VpnService) {
+    // A running process follows the VPN being enabled or disabled
+    vpnService.onTorrentDnsChange((servers) =>
+      this.current?.send({
+        type: 'setDnsServers',
+        servers,
+      } satisfies EngineCommand),
+    );
+  }
 
   add(source: string | Buffer, directory: string): TorrentHandle {
     // The client would fetch any other string as a URL or read it as a path
@@ -132,7 +140,9 @@ export class ProcessTorrentEngine
   }
 
   /** Commands go out in the order they are sent, once the process runs */
-  send(command: Exclude<EngineCommand, { type: 'shutdown' }>): void {
+  send(
+    command: Exclude<EngineCommand, { type: 'shutdown' | 'setDnsServers' }>,
+  ): void {
     this.getChild()
       .then((child) => child.send(command))
       .catch((error: Error) =>
@@ -186,6 +196,10 @@ export class ProcessTorrentEngine
       ...(asRoot ? { uid: TORRENT_UID, gid: TORRENT_UID } : {}),
     });
     this.current = child;
+    child.send({
+      type: 'setDnsServers',
+      servers: this.vpnService.getTorrentDnsServers(),
+    } satisfies EngineCommand);
 
     child.on('message', (report: EngineReport) => {
       if (report.type === 'state') {

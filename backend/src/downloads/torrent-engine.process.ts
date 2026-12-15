@@ -1,5 +1,7 @@
 // The entry of the torrent engine process, forked by ProcessTorrentEngine.
 // It runs the webtorrent engine and reports the state of every torrent.
+import dns from 'node:dns';
+import net from 'node:net';
 import { TorrentHandle } from './torrent-engine.js';
 import type {
   EngineCommand,
@@ -15,6 +17,53 @@ interface Entry {
 }
 
 const engine = new WebTorrentEngine();
+const systemLookup = dns.lookup;
+
+/**
+ * Has every name the engine looks up (trackers, DHT bootstrap nodes, web
+ * seeds) resolved by the given servers, which this process reaches through
+ * the VPN like the rest of its traffic, instead of by the server's resolver,
+ * which would leak the names outside the tunnel. IPv4 only, as the tunnel.
+ */
+function setDnsServers(servers: string[] | null): void {
+  if (!servers) {
+    dns.lookup = systemLookup;
+    return;
+  }
+
+  const resolver = new dns.Resolver({ timeout: 5000, tries: 2 });
+  resolver.setServers(servers);
+  dns.lookup = ((
+    hostname: string,
+    options: unknown,
+    callback?: (...args: unknown[]) => void,
+  ) => {
+    const done = (typeof options === 'function' ? options : callback) as (
+      ...args: unknown[]
+    ) => void;
+    const all =
+      typeof options === 'object' &&
+      options !== null &&
+      'all' in options &&
+      options.all;
+    if (net.isIP(hostname) || hostname === 'localhost') {
+      return systemLookup(
+        hostname,
+        options as dns.LookupOptions,
+        done as never,
+      );
+    }
+    resolver.resolve4(hostname, (error, addresses) => {
+      if (error) return done(error);
+      if (all)
+        return done(
+          null,
+          addresses.map((address) => ({ address, family: 4 })),
+        );
+      done(null, addresses[0], 4);
+    });
+  }) as typeof dns.lookup;
+}
 const entries = new Map<number, Entry>();
 
 function send(report: EngineReport): void {
@@ -75,6 +124,9 @@ function run(command: EngineCommand): void {
       );
       break;
     }
+    case 'setDnsServers':
+      setDnsServers(command.servers);
+      break;
     case 'shutdown':
       void engine.onApplicationShutdown().then(() => process.exit(0));
       break;
