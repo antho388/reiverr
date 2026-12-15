@@ -28,7 +28,7 @@ COPY . .
 
 FROM base as development
 
-RUN apk add --no-cache openvpn iproute2
+RUN apk add --no-cache openvpn iproute2 ffmpeg
 
 # Downloads and the library folders share the /data volume, so that finished
 # downloads are hard linked into the library instead of copied
@@ -46,9 +46,10 @@ RUN npm prune --omit=dev
 
 FROM node:24-alpine as production
 
-# The VPN of the torrents: OpenVPN for the tunnel, and the ip of iproute2 for
+# ffmpeg for the playback of what a TV cannot play as it is; the VPN of the
+# torrents: OpenVPN for the tunnel, and the ip of iproute2 for
 # the routing rules by user, which the ip of BusyBox does not have
-RUN apk add --no-cache openvpn iproute2
+RUN apk add --no-cache openvpn iproute2 ffmpeg
 
 RUN mkdir -p /usr/src/app
 WORKDIR /usr/src/app

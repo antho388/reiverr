@@ -242,3 +242,22 @@ export class DiskUsageDto {
   @ApiProperty({ description: 'From 0 to 100' })
   usedPercent: number;
 }
+
+export class PlaybackDecisionDto {
+  @ApiProperty({
+    enum: ['direct', 'remux', 'transcode'],
+    description:
+      'direct: the stream route as it is; remux: the audio converted; transcode: the video too. The last two are played from the HLS session.',
+  })
+  method: 'direct' | 'remux' | 'transcode';
+
+  @ApiProperty({
+    required: false,
+    description:
+      'For remux and transcode: the HLS session, at /api/library/transcode/<sessionId>/index.m3u8',
+  })
+  sessionId?: string;
+
+  @ApiProperty({ required: false, description: 'Why the file is converted' })
+  reason?: string;
+}

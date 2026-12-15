@@ -12,6 +12,8 @@ import { LibraryService } from './library.service.js';
 import { MediaFile } from './media-file.entity.js';
 import { PlaybackService } from './playback.service.js';
 import { ScanService } from './scan.service.js';
+import { TranscodeController } from './transcode.controller.js';
+import { TranscodeService } from './transcode.service.js';
 
 @Module({
   imports: [
@@ -22,11 +24,12 @@ import { ScanService } from './scan.service.js';
     JobsModule,
     EventsModule,
   ],
-  controllers: [LibraryController],
+  controllers: [LibraryController, TranscodeController],
   providers: [
     LibraryService,
     ScanService,
     PlaybackService,
+    TranscodeService,
     ImportService,
     DeletionService,
   ],

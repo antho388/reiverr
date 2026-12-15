@@ -10,6 +10,8 @@ import {
 	userDataQueries
 } from '$lib/queries/user-data.queries';
 import { sessions } from '$lib/stores/session.store';
+import { reiverrApi, user } from '$lib/stores/user.store';
+import { getMediaCapabilities } from './media-capabilities';
 import { get } from 'svelte/store';
 
 const WATCHED_PROGRESS = 0.9;
@@ -53,7 +55,7 @@ export async function playEpisode(
 		titlePrefix: `S${season}E${episode}`,
 		subtitle: series?.name ?? '',
 		progress: resumeProgress(playState?.progress),
-		...tracksOf(files),
+		...(await tracksOf(files)),
 		onProgress: (progress) => saveEpisodePlayState(tmdbId, season, episode, playStateAt(progress))
 	});
 }
@@ -81,7 +83,7 @@ export async function playMovie(tmdbId: string, playMedia: PlayMedia) {
 		title: movie?.title ?? '',
 		subtitle: movie?.release_date ? String(new Date(movie.release_date).getFullYear()) : '',
 		progress: resumeProgress(userData.playState?.progress),
-		...tracksOf(files),
+		...(await tracksOf(files)),
 		onProgress: (progress) => saveMoviePlayState(tmdbId, playStateAt(progress))
 	});
 }
@@ -100,21 +102,51 @@ function playStateAt(progress: number): UpdatePlayStateDto {
 	return { progress, ...(progress > WATCHED_PROGRESS && { watched: true }) };
 }
 
-/** One video track per file, with the subtitle files next to each */
-function tracksOf(
+/**
+ * One video track per file, with the subtitle files next to each. The server
+ * says how this device plays each file: as it is, or converted to HLS when
+ * the device does not play its video, its audio or its container.
+ */
+async function tracksOf(
 	files: LibraryFileDto[]
-): Pick<VideoPlayerMedia, 'videoTracks' | 'subtitleTracks'> {
+): Promise<Pick<VideoPlayerMedia, 'videoTracks' | 'subtitleTracks'>> {
 	// Media elements cannot send headers, so the token travels in the URL
 	const { baseUrl, token } = get(sessions).activeSession ?? { baseUrl: '', token: '' };
 	const url = (path: string) => `${baseUrl}/api/library/${path}?reiverr_token=${token}`;
+	const capabilities = getMediaCapabilities();
+	const language = get(user)?.settings.language?.slice(0, 2);
+
+	const videoTracks = await Promise.all(
+		files.map(async (file) => {
+			const decision = await reiverrApi.library
+				.getPlayback(file.id, {
+					video: capabilities.video.join(','),
+					audio: capabilities.audio.join(','),
+					containers: capabilities.containers.join(','),
+					language
+				})
+				.then((r) => r.data)
+				// A server that cannot probe the file still streams it as it is
+				.catch(() => ({ method: 'direct' as const, sessionId: undefined }));
+
+			return decision.method === 'direct' || !decision.sessionId
+				? {
+						id: file.id,
+						label: file.fileName,
+						src: url(`files/${file.id}/stream`),
+						type: 'direct' as const
+					}
+				: {
+						id: file.id,
+						label: file.fileName,
+						src: `${baseUrl}/api/library/transcode/${decision.sessionId}/index.m3u8`,
+						type: 'hls' as const
+					};
+		})
+	);
 
 	return {
-		videoTracks: files.map((file) => ({
-			id: file.id,
-			label: file.fileName,
-			src: url(`files/${file.id}/stream`),
-			type: 'direct'
-		})),
+		videoTracks,
 		subtitleTracks: files.flatMap((file) =>
 			file.subtitles.map((subtitle) => {
 				const path = `files/${file.id}/subtitles/${encodeURIComponent(subtitle.fileName)}`;

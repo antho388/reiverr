@@ -1509,6 +1509,15 @@ export interface LibraryEpisodeFileDto {
   episodes: number[];
 }
 
+export interface PlaybackDecisionDto {
+  /** direct: the stream route as it is; remux: the audio converted; transcode: the video too. The last two are played from the HLS session. */
+  method: "direct" | "remux" | "transcode";
+  /** For remux and transcode: the HLS session, at /api/library/transcode/<sessionId>/index.m3u8 */
+  sessionId?: string;
+  /** Why the file is converted */
+  reason?: string;
+}
+
 export interface JobDto {
   id: string;
   type: string;
@@ -2853,6 +2862,35 @@ export class Api<
      * No description
      *
      * @tags library
+     * @name GetPlayback
+     * @request GET:/api/library/files/{id}/playback
+     */
+    getPlayback: (
+      id: string,
+      query: {
+        /** ISO 639-1, the audio track wanted */
+        language?: string;
+        /** Comma separated: mp4, mkv, webm */
+        containers: any;
+        /** Comma separated: aac, ac3, eac3, mp3, opus, flac, ... */
+        audio: any;
+        /** Comma separated: h264, hevc, hevc10, vp9, av1 */
+        video: any;
+      },
+      params: RequestParams = {},
+    ) =>
+      this.request<PlaybackDecisionDto, any>({
+        path: `/api/library/files/${id}/playback`,
+        method: "GET",
+        query: query,
+        format: "json",
+        ...params,
+      }),
+
+    /**
+     * No description
+     *
+     * @tags library
      * @name StreamFile
      * @request GET:/api/library/files/{id}/stream
      */
@@ -2860,6 +2898,52 @@ export class Api<
       this.request<void, any>({
         path: `/api/library/files/${id}/stream`,
         method: "GET",
+        ...params,
+      }),
+
+    /**
+     * No description
+     *
+     * @tags library
+     * @name GetPlaylist
+     * @request GET:/api/library/transcode/{sessionId}/index.m3u8
+     */
+    getPlaylist: (sessionId: string, params: RequestParams = {}) =>
+      this.request<void, any>({
+        path: `/api/library/transcode/${sessionId}/index.m3u8`,
+        method: "GET",
+        ...params,
+      }),
+
+    /**
+     * No description
+     *
+     * @tags library
+     * @name GetSegment
+     * @request GET:/api/library/transcode/{sessionId}/{segment}.ts
+     */
+    getSegment: (
+      sessionId: string,
+      segment: string,
+      params: RequestParams = {},
+    ) =>
+      this.request<void, any>({
+        path: `/api/library/transcode/${sessionId}/${segment}.ts`,
+        method: "GET",
+        ...params,
+      }),
+
+    /**
+     * No description
+     *
+     * @tags library
+     * @name StopSession
+     * @request DELETE:/api/library/transcode/{sessionId}
+     */
+    stopSession: (sessionId: string, params: RequestParams = {}) =>
+      this.request<void, any>({
+        path: `/api/library/transcode/${sessionId}`,
+        method: "DELETE",
         ...params,
       }),
   };

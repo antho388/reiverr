@@ -19,6 +19,7 @@ import type { Response } from 'express';
 import { AdminAccessControl, UserAccessControl } from '../auth/auth.guard.js';
 import { MediaType } from '../common/common.dto.js';
 import {
+  PlaybackDecisionDto,
   LibraryEpisodeFileDto,
   LibraryFileDto,
   LibraryFolderDto,
@@ -27,6 +28,7 @@ import {
 } from './library.dto.js';
 import { LibraryService } from './library.service.js';
 import { PlaybackService } from './playback.service.js';
+import { TranscodeService } from './transcode.service.js';
 
 @ApiTags('library')
 @ApiExtraModels(LibraryFolderDto)
@@ -36,6 +38,7 @@ export class LibraryController {
   constructor(
     private readonly libraryService: LibraryService,
     private readonly playbackService: PlaybackService,
+    private readonly transcodeService: TranscodeService,
   ) {}
 
   @Get('settings')
@@ -122,6 +125,41 @@ export class LibraryController {
     res
       .type('text/vtt')
       .send(await this.playbackService.readSubtitles(id, fileName));
+  }
+
+  @Get('files/:id/playback')
+  @ApiOkResponse({ type: PlaybackDecisionDto })
+  @ApiQuery({
+    name: 'video',
+    description: 'Comma separated: h264, hevc, hevc10, vp9, av1',
+  })
+  @ApiQuery({
+    name: 'audio',
+    description: 'Comma separated: aac, ac3, eac3, mp3, opus, flac, ...',
+  })
+  @ApiQuery({
+    name: 'containers',
+    description: 'Comma separated: mp4, mkv, webm',
+  })
+  @ApiQuery({
+    name: 'language',
+    required: false,
+    description: 'ISO 639-1, the audio track wanted',
+  })
+  async getPlayback(
+    @Param('id') id: string,
+    @Query('video') video = '',
+    @Query('audio') audio = '',
+    @Query('containers') containers = '',
+    @Query('language') language?: string,
+  ): Promise<PlaybackDecisionDto> {
+    const list = (value: string) => value.split(',').filter(Boolean);
+    const filePath = await this.playbackService.getStreamPath(id);
+    return this.transcodeService.decide(
+      filePath,
+      { video: list(video), audio: list(audio), containers: list(containers) },
+      language,
+    );
   }
 
   @Get('files/:id/stream')

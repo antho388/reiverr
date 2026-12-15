@@ -71,6 +71,7 @@ services:
       # - TORRENT_NAT_PMP=true # Enable NAT-PMP, off by default
       # - TORRENT_WEBRTC=false # Disable WebRTC peers. On by default
       # - TZ=Europe/Helsinki # Time zone of the nightly cleanup and scans. UTC by default
+      # - TRANSCODE_HWACCEL=vaapi # Convert video for TVs on the GPU: vaapi or nvenc. CPU by default
     volumes:
       - /path/to/appdata/config:/config
       - /path/to/data:/data
@@ -96,6 +97,12 @@ docker run -it --init \
 ```
 
 The `/data` volume holds the downloads (`/data/downloads`) and is meant to hold the media library too, for example `/data/tv` and `/data/movies`. When both are on the same volume, finished downloads are hard linked into the library and take no extra space; across volumes they are copied.
+
+## Playback on any TV
+
+Before playing a file, the app tells the server which video and audio codecs and containers the device plays. A file the device plays is streamed as it is. Otherwise the server converts it on the fly with ffmpeg, as HLS: only the audio (to AAC stereo) when the video plays, or the video too (to 8-bit H.264, at most 1080p) for HEVC, 10-bit or other codecs the TV does not decode. The audio track in the user's language is picked when the file has one. Playback starts after a few seconds and can seek anywhere.
+
+Converting video uses the CPU by default. A GPU can do it instead with `TRANSCODE_HWACCEL=vaapi` (Intel or AMD; pass `/dev/dri` to the container, and `TRANSCODE_VAAPI_DEVICE` if the device is not `/dev/dri/renderD128`) or `TRANSCODE_HWACCEL=nvenc` (NVIDIA, with the NVIDIA container runtime). Image subtitles (PGS, VobSub) are not converted.
 
 ## VPN for torrents
 
