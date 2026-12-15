@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { t } from '$lib/i18n';
 	import type { ComponentProps } from 'svelte';
 	import Button from '$lib/components/Button/Button.svelte';
 	import Card from '$lib/components/Card/Card.svelte';
@@ -254,9 +255,9 @@
 </script>
 
 <FloatingHeader visible={$topVisible} class="px-32">
-	<h1 class="h2">UI</h1>
+	<h1 class="h2">{$t('UI')}</h1>
 	<p class="text-secondary-300 font-medium">
-		The colors of tailwind.config.js and the components of the app.
+		{$t('The colors of tailwind.config.js and the components of the app.')}
 	</p>
 </FloatingHeader>
 
@@ -266,12 +267,12 @@
 	style="backface-visibility: hidden"
 >
 	<div class="divider-lg pb-4 space-y-2" use:registerScroll>
-		<h1 class="h1">UI</h1>
-		<p class="body">The colors of tailwind.config.js and the components of the app.</p>
+		<h1 class="h1">{$t('UI')}</h1>
+		<p class="body">{$t('The colors of tailwind.config.js and the components of the app.')}</p>
 	</div>
 
 	<section class="space-y-8">
-		<h2 class="h2">Colors</h2>
+		<h2 class="h2">{$t('Colors')}</h2>
 		{#each COLORS as family (family.name)}
 			<div>
 				<h3 class="h4 mb-4">{family.name}</h3>
@@ -285,48 +286,48 @@
 	</section>
 
 	<section class="space-y-4">
-		<h2 class="h2">Typography</h2>
-		<div class="h1">h1 The quick brown fox</div>
-		<div class="h2">h2 The quick brown fox</div>
-		<div class="h3">h3 The quick brown fox</div>
-		<div class="h4">h4 The quick brown fox</div>
-		<div class="h5">h5 The quick brown fox</div>
-		<div class="body">body The quick brown fox jumps over the lazy dog.</div>
-		<div class="h-ghost">h-ghost Nothing here yet</div>
-		<div class="error">error Could not load the thing</div>
+		<h2 class="h2">{$t('Typography')}</h2>
+		<div class="h1">{$t('h1 The quick brown fox')}</div>
+		<div class="h2">{$t('h2 The quick brown fox')}</div>
+		<div class="h3">{$t('h3 The quick brown fox')}</div>
+		<div class="h4">{$t('h4 The quick brown fox')}</div>
+		<div class="h5">{$t('h5 The quick brown fox')}</div>
+		<div class="body">{$t('body The quick brown fox jumps over the lazy dog.')}</div>
+		<div class="h-ghost">{$t('h-ghost Nothing here yet')}</div>
+		<div class="error">{$t('error Could not load the thing')}</div>
 	</section>
 
 	<section class="space-y-8">
-		<h2 class="h2">Dividers</h2>
+		<h2 class="h2">{$t('Dividers')}</h2>
 		<div class="divider"></div>
 		<div class="divider-lg"></div>
 		<div class="flex h-16 space-x-8">
 			<div class="divider-vertical"></div>
-			<div class="body">divider, divider-lg and divider-vertical</div>
+			<div class="body">{$t('divider, divider-lg and divider-vertical')}</div>
 		</div>
 	</section>
 
 	<section class="space-y-8">
-		<h2 class="h2">Buttons</h2>
+		<h2 class="h2">{$t('Buttons')}</h2>
 		<Container direction="horizontal" class="flex items-center space-x-4" onEnter={scroll}>
-			<Button>Primary</Button>
-			<Button type="secondary">Secondary</Button>
-			<Button type="primary-dark">Primary dark</Button>
-			<Button disabled>Disabled</Button>
-			<Button icon={Plus}>Icon</Button>
-			<Button icon={ArrowRight} iconPosition="after">Icon after</Button>
+			<Button>{$t('Primary')}</Button>
+			<Button type="secondary">{$t('Secondary')}</Button>
+			<Button type="primary-dark">{$t('Primary dark')}</Button>
+			<Button disabled>{$t('Disabled')}</Button>
+			<Button icon={Plus}>{$t('Icon')}</Button>
+			<Button icon={ArrowRight} iconPosition="after">{$t('Icon after')}</Button>
 		</Container>
 		<Container direction="horizontal" class="flex items-center space-x-4" onEnter={scroll}>
-			<Button action={wait}>Async action</Button>
+			<Button action={wait}>{$t('Async action')}</Button>
 			<Button
 				confirmDanger
 				icon={Trash}
 				onClickOrSelect={() => createInfoNotification('Confirmed', 'Selected twice')}
 			>
-				Confirm danger
+				{$t('Confirm danger')}
 			</Button>
 			<Button secondaryAction={() => createInfoNotification('Secondary action')}>
-				Secondary action
+				{$t('Secondary action')}
 			</Button>
 			<IconButton onClickOrSelect={() => createInfoNotification('Icon button')}>
 				<Heart size={24} />
@@ -345,7 +346,7 @@
 			class="flex items-center justify-between max-w-md"
 			onEnter={scroll}
 		>
-			<span class="text-secondary-300 font-medium">Video player controls</span>
+			<span class="text-secondary-300 font-medium">{$t('Video player controls')}</span>
 			<div class="flex space-x-2">
 				<VolumeControl
 					{volume}
@@ -358,25 +359,25 @@
 			</div>
 		</Container>
 		<Container direction="horizontal" class="flex items-center space-x-4" onEnter={scroll}>
-			<Button size="sm">Small</Button>
-			<Button size="sm" type="secondary">Small secondary</Button>
-			<Button size="sm" type="primary-dark">Small primary dark</Button>
-			<Button size="sm" icon={Plus}>Small icon</Button>
+			<Button size="sm">{$t('Small')}</Button>
+			<Button size="sm" type="secondary">{$t('Small secondary')}</Button>
+			<Button size="sm" type="primary-dark">{$t('Small primary dark')}</Button>
+			<Button size="sm" icon={Plus}>{$t('Small icon')}</Button>
 			<Button size="sm" secondaryAction={() => createInfoNotification('Secondary action')}>
-				Small secondary action
+				{$t('Small secondary action')}
 			</Button>
 		</Container>
 	</section>
 
 	<section class="space-y-8">
-		<h2 class="h2">Fields</h2>
+		<h2 class="h2">{$t('Fields')}</h2>
 		<Container direction="horizontal" class="flex space-x-4" onEnter={scroll}>
 			<SelectField
 				class="flex-1"
 				value={SELECT_OPTIONS.find((option) => option.value === selected)?.label ?? ''}
 				onClickOrSelect={openSelectDialog}
 			>
-				Select field
+				{$t('Select field')}
 				{#snippet icon({ size, iconClass })}
 					<ChevronDown {size} class={iconClass} />
 				{/snippet}
@@ -387,7 +388,7 @@
 				value={SELECT_OPTIONS.find((option) => option.value === selected)?.label ?? ''}
 				onClickOrSelect={openSelectDialog}
 			>
-				Select field, primary dark
+				{$t('Select field, primary dark')}
 			</SelectField>
 			<SelectField
 				class="flex-1"
@@ -395,42 +396,44 @@
 				value={SELECT_OPTIONS.find((option) => option.value === selected)?.label ?? ''}
 				onClickOrSelect={openSelectDialog}
 			>
-				Select field, transparent
+				{$t('Select field, transparent')}
 				{#snippet icon({ size, iconClass })}
 					<ChevronDown {size} class={iconClass} />
 				{/snippet}
 			</SelectField>
-			<SelectField class="flex-1" value="Disabled" disabled>Select field, disabled</SelectField>
+			<SelectField class="flex-1" value="Disabled" disabled>
+				{$t('Select field, disabled')}
+			</SelectField>
 		</Container>
 		<Container direction="horizontal" class="flex space-x-4" onEnter={scroll}>
 			<TextField
 				class="flex-1"
 				value={text}
-				placeholder="Type something"
+				placeholder={$t('Type something')}
 				onChange={(e) => (text = e)}
 			>
-				Text field
+				{$t('Text field')}
 			</TextField>
-			<TextField class="flex-1" value="Valid" isValid={true}>Valid</TextField>
+			<TextField class="flex-1" value="Valid" isValid={true}>{$t('Valid')}</TextField>
 			<TextField class="flex-1" value="Invalid" isValid={false} type="password">
-				Invalid, password
+				{$t('Invalid, password')}
 			</TextField>
-			<TextField class="flex-1" placeholder="Type something" variant="primary-dark">
-				Primary dark
+			<TextField class="flex-1" placeholder={$t('Type something')} variant="primary-dark">
+				{$t('Primary dark')}
 			</TextField>
 		</Container>
 		<Container direction="horizontal" class="flex space-x-8" onEnter={scroll}>
 			<Container class="flex-1">
 				<div class="flex items-center justify-between text-lg font-medium text-secondary-100 py-2">
-					<span class="mr-2">Toggle</span>
+					<span class="mr-2">{$t('Toggle')}</span>
 					<Toggle checked={toggled} onChange={(e) => (toggled = e)} />
 				</div>
 				<div class="flex items-center justify-between text-lg font-medium text-secondary-100 py-2">
-					<span class="mr-2">Checkbox</span>
+					<span class="mr-2">{$t('Checkbox')}</span>
 					<Checkbox {checked} onChange={(e) => (checked = e)} />
 				</div>
 				<Toggle
-					label="Toggle with its own label"
+					label={$t('Toggle with its own label')}
 					checked={!toggled}
 					onChange={(e) => (toggled = !e)}
 				/>
@@ -453,7 +456,7 @@
 				/>
 			</div>
 			<Container class="flex-1 space-y-4">
-				<h3 class="font-semibold text-sm text-secondary-400">Select items</h3>
+				<h3 class="font-semibold text-sm text-secondary-400">{$t('Select items')}</h3>
 				{#each SELECT_OPTIONS as option (option.value)}
 					<SelectItem
 						selected={selectedItem === option.value}
@@ -467,33 +470,35 @@
 	</section>
 
 	<section class="space-y-8">
-		<h2 class="h2">Tabs</h2>
+		<h2 class="h2">{$t('Tabs')}</h2>
 		<Container
 			direction="horizontal"
 			class="flex space-x-8"
 			onEnter={scroll}
 			onBlur={(selectable) => selectable.setFocusIndex($tab)}
 		>
-			<TabItem selected={$tab === 0} onSelect={() => tab.set(0)}>First tab</TabItem>
-			<TabItem selected={$tab === 1} onSelect={() => tab.set(1)}>Second tab</TabItem>
-			<TabItem disabled>Disabled tab</TabItem>
+			<TabItem selected={$tab === 0} onSelect={() => tab.set(0)}>{$t('First tab')}</TabItem>
+			<TabItem selected={$tab === 1} onSelect={() => tab.set(1)}>{$t('Second tab')}</TabItem>
+			<TabItem disabled>{$t('Disabled tab')}</TabItem>
 		</Container>
 		<TabContainer>
 			<Tab {...tab.props} tab={0}>
 				<Container direction="horizontal" class="flex space-x-4" onEnter={scroll}>
-					<Button>Button of the first tab</Button>
+					<Button>{$t('Button of the first tab')}</Button>
 				</Container>
 			</Tab>
 			<Tab {...tab.props} tab={1}>
 				<Container direction="horizontal" class="flex space-x-4" onEnter={scroll}>
-					<Button>Button of the second tab</Button>
-					<Button type="secondary">Another one</Button>
+					<Button>{$t('Button of the second tab')}</Button>
+					<Button type="secondary">{$t('Another one')}</Button>
 				</Container>
 			</Tab>
 		</TabContainer>
 		<div class="flex items-center space-x-16">
 			<QuickNav items={['S1', 'S2', 'S3']} selected={quickNav} onSelect={(e) => (quickNav = e)} />
-			<p class="body">Quick navigation: the focus moves between the items, selecting one jumps.</p>
+			<p class="body">
+				{$t('Quick navigation: the focus moves between the items, selecting one jumps.')}
+			</p>
 		</div>
 		<div class="flex items-center space-x-16">
 			<QuickNav
@@ -504,8 +509,9 @@
 				onSelect={(e) => (quickNavLetter = quickNavLetter === e ? -1 : e)}
 			/>
 			<p class="body">
-				Small, as a filter: the highlighted item is the filter that is on, selecting it again turns
-				it off. The items scroll when the box is not tall enough for them.
+				{$t(
+					'Small, as a filter: the highlighted item is the filter that is on, selecting it again turns it off. The items scroll when the box is not tall enough for them.'
+				)}
 			</p>
 		</div>
 		<Container direction="horizontal" class="flex space-x-4">
@@ -518,14 +524,14 @@
 	</section>
 
 	<section class="space-y-8">
-		<h2 class="h2">Tags</h2>
+		<h2 class="h2">{$t('Tags')}</h2>
 		{#each TAG_SIZES as size (size)}
 			<div class="flex items-center space-x-4">
-				<Tag {size} label="Default" />
-				<Tag {size} label="Default" icon={Check} />
-				<Tag {size} label="Secondary" icon={Clock} type="secondary" />
-				<Tag {size} label="Progress" icon={Download} type="progress" />
-				<Tag {size} label="Error" icon={Trash} type="error" />
+				<Tag {size} label={$t('Default')} />
+				<Tag {size} label={$t('Default')} icon={Check} />
+				<Tag {size} label={$t('Secondary')} icon={Clock} type="secondary" />
+				<Tag {size} label={$t('Progress')} icon={Download} type="progress" />
+				<Tag {size} label={$t('Error')} icon={Trash} type="error" />
 				<Tag {size} icon={Check} />
 				<Tag {size} icon={File} type="secondary" />
 				<Tag {size} icon={Download} type="progress" />
@@ -533,8 +539,9 @@
 			</div>
 		{/each}
 		<p class="body">
-			The status of an episode or a movie: the tag of its request, and the tag of its files, which
-			is collapsed next to the first.
+			{$t(
+				'The status of an episode or a movie: the tag of its request, and the tag of its files, which is collapsed next to the first.'
+			)}
 		</p>
 		{#each TAG_SIZES as size (size)}
 			<div class="flex items-center space-x-8">
@@ -543,7 +550,7 @@
 				{/each}
 			</div>
 		{/each}
-		<p class="body">Aligned to the right, the tag of the request stays at the edge.</p>
+		<p class="body">{$t('Aligned to the right, the tag of the request stays at the edge.')}</p>
 		{#each TAG_SIZES as size (size)}
 			<div class="flex items-center space-x-8">
 				{#each rows as row (row.title)}
@@ -554,11 +561,11 @@
 	</section>
 
 	<section class="space-y-8">
-		<h2 class="h2">Request rows</h2>
+		<h2 class="h2">{$t('Request rows')}</h2>
 		<Container class="space-y-2">
 			<RequestRow
-				title="Season 1 (7 episodes)"
-				subtitle="Season pack: Some.Show.S01.1080p.WEB-DL.x264-GROUP"
+				title={$t('Season 1 (7 episodes)')}
+				subtitle={$t('Season pack: Some.Show.S01.1080p.WEB-DL.x264-GROUP')}
 				status="12 peers, 3.4 MB/s"
 				checked={allChecked}
 				partiallyChecked={rows.some((row) => row.checked)}
@@ -582,7 +589,9 @@
 				onEnter={scroll}
 			>
 				{#snippet children({ hasFocus })}
-					<div class="flex-1 text-xl font-semibold">A file row: small, toggled by the row</div>
+					<div class="flex-1 text-xl font-semibold">
+						{$t('A file row: small, toggled by the row')}
+					</div>
 					<RowCheckbox
 						size="sm"
 						rowToggles
@@ -597,7 +606,7 @@
 
 	<section>
 		<div class="-mx-32">
-			<Carousel header="Cards" scrollClass="px-32" onEnter={scroll}>
+			<Carousel header={$t('Cards')} scrollClass="px-32" onEnter={scroll}>
 				{#each CARDS as card (card.title)}
 					<Card
 						title={card.title}
@@ -607,7 +616,7 @@
 					/>
 				{/each}
 				<Card
-					title="Badges"
+					title={$t('Badges')}
 					orientation="portrait"
 					badges={[
 						{ icon: Download },
@@ -619,12 +628,12 @@
 						createInfoNotification('Badges', 'An icon alone, a count and a warning')}
 				/>
 				<Card
-					title="Portrait"
+					title={$t('Portrait')}
 					orientation="portrait"
 					onEnter={scrollIntoView({ horizontal: 128 })}
 				/>
 				<Card
-					title="Actions"
+					title={$t('Actions')}
 					orientation="portrait"
 					onEnter={scrollIntoView({ horizontal: 128 })}
 					onLongPress={() =>
@@ -637,7 +646,7 @@
 	</section>
 
 	<section class="space-y-8">
-		<h2 class="h2">Dialogs, sheets and notifications</h2>
+		<h2 class="h2">{$t('Dialogs, sheets and notifications')}</h2>
 		<Container direction="horizontal" class="flex space-x-4" onEnter={scroll}>
 			<Button
 				onClickOrSelect={() =>
@@ -647,9 +656,9 @@
 						confirm: wait
 					})}
 			>
-				Confirm dialog
+				{$t('Confirm dialog')}
 			</Button>
-			<Button onClickOrSelect={openSelectDialog}>Select dialog</Button>
+			<Button onClickOrSelect={openSelectDialog}>{$t('Select dialog')}</Button>
 			<Button
 				onClickOrSelect={() =>
 					createModal(FolderPickerDialog, {
@@ -658,36 +667,38 @@
 						onSelect: wait
 					})}
 			>
-				Folder picker
+				{$t('Folder picker')}
 			</Button>
-			<Button onClickOrSelect={() => createModal(UiSheet, {})}>Sheet</Button>
+			<Button onClickOrSelect={() => createModal(UiSheet, {})}>{$t('Sheet')}</Button>
 			<Button
 				onClickOrSelect={() =>
 					createInfoNotification('Info notification', 'Goes away in a few seconds.')}
 			>
-				Info notification
+				{$t('Info notification')}
 			</Button>
 			<Button
 				onClickOrSelect={() =>
 					createErrorNotification('Error notification', 'Something went wrong.')}
 			>
-				Error notification
+				{$t('Error notification')}
 			</Button>
 		</Container>
 	</section>
 
 	<section class="space-y-8">
-		<h2 class="h2">Progress and marquee</h2>
+		<h2 class="h2">{$t('Progress and marquee')}</h2>
 		<div class="space-y-4 max-w-md">
 			<ProgressBar progress={0.3} />
 			<ProgressBar progress={0.75} />
 			<ProgressBar progress={0.8} excess={0.2} />
-			<Marquee class="h3 w-64">A title that is too long to fit and scrolls back and forth</Marquee>
+			<Marquee class="h3 w-64">
+				{$t('A title that is too long to fit and scrolls back and forth')}
+			</Marquee>
 		</div>
 	</section>
 
 	<section class="space-y-8">
-		<h2 class="h2">Storage quota</h2>
+		<h2 class="h2">{$t('Storage quota')}</h2>
 		<div class="flex space-x-16">
 			<StorageQuota quotaBytes={50 * GIGABYTE} usedBytes={12.5 * GIGABYTE} />
 			<StorageQuota quotaBytes={50 * GIGABYTE} usedBytes={49.2 * GIGABYTE} />
@@ -696,13 +707,13 @@
 	</section>
 
 	<section class="space-y-8">
-		<h2 class="h2">Loading, errors and nothing to show</h2>
+		<h2 class="h2">{$t('Loading, errors and nothing to show')}</h2>
 		<div class="flex space-x-16 items-start">
 			<QueryStatus
 				queries={[{ isPending: true, isError: false, error: null, refetch: async () => {} }]}
 			/>
 			<QueryStatus
-				what="the movies"
+				what={$t('the movies')}
 				queries={[
 					{
 						isPending: false,
@@ -714,7 +725,7 @@
 			/>
 			<QueryStatus
 				empty
-				emptyText="No titles match your search."
+				emptyText={$t('No titles match your search.')}
 				queries={[
 					{ isPending: false, isError: false, error: null, data: [], refetch: async () => {} }
 				]}
@@ -732,7 +743,7 @@
 		</div>
 		<div class="relative bg-primary-900/50 px-32 py-16 space-y-8">
 			<div class="flex justify-between items-start">
-				<h2 class="h2">On the request page background</h2>
+				<h2 class="h2">{$t('On the request page background')}</h2>
 				<StorageQuota quotaBytes={50 * GIGABYTE} usedBytes={37.5 * GIGABYTE} />
 			</div>
 			<Container
@@ -753,7 +764,7 @@
 					value={SELECT_OPTIONS.find((option) => option.value === selected)?.label ?? ''}
 					onClickOrSelect={openSelectDialog}
 				>
-					Select field
+					{$t('Select field')}
 					{#snippet icon({ size, iconClass })}
 						<ChevronDown {size} class={iconClass} />
 					{/snippet}
@@ -764,7 +775,7 @@
 					value={SELECT_OPTIONS.find((option) => option.value === selected)?.label ?? ''}
 					onClickOrSelect={openSelectDialog}
 				>
-					Select field, primary dark
+					{$t('Select field, primary dark')}
 					{#snippet icon({ size, iconClass })}
 						<ChevronDown {size} class={iconClass} />
 					{/snippet}
@@ -775,7 +786,7 @@
 					value={SELECT_OPTIONS.find((option) => option.value === selected)?.label ?? ''}
 					onClickOrSelect={openSelectDialog}
 				>
-					Select field, transparent
+					{$t('Select field, transparent')}
 					{#snippet icon({ size, iconClass })}
 						<ChevronDown {size} class={iconClass} />
 					{/snippet}
@@ -783,19 +794,19 @@
 				<TextField
 					class="flex-1"
 					value={text}
-					placeholder="Type something"
+					placeholder={$t('Type something')}
 					onChange={(e) => (text = e)}
 				>
-					Text field
+					{$t('Text field')}
 				</TextField>
 			</Container>
 			<div class="divider"></div>
 			<Container direction="horizontal" class="flex items-center space-x-4" onEnter={scroll}>
-				<Button>Primary</Button>
-				<Button type="secondary">Secondary</Button>
-				<Button type="primary-dark">Primary dark</Button>
-				<Button disabled>Disabled</Button>
-				<Button size="sm" type="secondary">Small</Button>
+				<Button>{$t('Primary')}</Button>
+				<Button type="secondary">{$t('Secondary')}</Button>
+				<Button type="primary-dark">{$t('Primary dark')}</Button>
+				<Button disabled>{$t('Disabled')}</Button>
+				<Button size="sm" type="secondary">{$t('Small')}</Button>
 				<IconButton onClickOrSelect={() => createInfoNotification('Icon button')}>
 					<Heart size={24} />
 				</IconButton>
@@ -820,7 +831,7 @@
 					/>
 				</div>
 				<Container class="flex-1 space-y-4">
-					<h3 class="font-semibold text-sm text-secondary-400">Select items</h3>
+					<h3 class="font-semibold text-sm text-secondary-400">{$t('Select items')}</h3>
 					{#each SELECT_OPTIONS as option (option.value)}
 						<SelectItem
 							selected={selectedItem === option.value}
@@ -833,8 +844,8 @@
 			</Container>
 			<Container class="space-y-4">
 				<RequestRow
-					title="Season 1 (7 episodes)"
-					subtitle="Season pack: Some.Show.S01.1080p.WEB-DL.x264-GROUP"
+					title={$t('Season 1 (7 episodes)')}
+					subtitle={$t('Season pack: Some.Show.S01.1080p.WEB-DL.x264-GROUP')}
 					status="12 peers, 3.4 MB/s"
 					checked={allChecked}
 					partiallyChecked={rows.some((row) => row.checked)}

@@ -1,29 +1,24 @@
 <script lang="ts">
-	import { addMessages, init, locale } from 'svelte-i18n';
+	import { deviceLanguage, isLanguage, locale } from '$lib/i18n';
+	import { user } from '../../stores/user.store';
 
-	import de from '../../lang/de.json';
-	import en from '../../lang/en.json';
-	import es from '../../lang/es.json';
-	import fr from '../../lang/fr.json';
-	import it from '../../lang/it.json';
-	import { settings } from '../../stores/settings.store';
-
-	addMessages('de', de);
-	addMessages('en', en);
-	addMessages('es', es);
-	addMessages('fr', fr);
-	addMessages('it', it);
-
-	settings.subscribe((value) => {
-		if (value.language) {
-			locale.set(value.language);
-		} else {
-			locale.set('en');
-		}
+	// The language a user chose, else the device's, as before anyone signs in
+	$effect(() => {
+		const language = $user?.settings.language?.slice(0, 2);
+		locale.set(isLanguage(language) ? language : deviceLanguage());
 	});
 
-	init({
-		initialLocale: $settings.language,
-		fallbackLocale: 'en'
+	// A user who has not chosen a language gets the device's, saved so that the
+	// server chooses the audio of their releases in it too
+	let savedDeviceLanguage = false;
+	$effect(() => {
+		if (!$user || $user.settings.language || savedDeviceLanguage) return;
+		savedDeviceLanguage = true;
+		const language = deviceLanguage();
+		user.updateUser((current) => ({ ...current, settings: { ...current.settings, language } }));
+	});
+
+	$effect(() => {
+		document.documentElement.lang = $locale;
 	});
 </script>

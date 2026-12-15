@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { t } from '$lib/i18n';
 	import type { Snippet } from 'svelte';
 	import { usePageQuery } from '$lib/queries/page-query';
 	import { setTmdbAccount, tmdbQueries } from '$lib/queries/tmdb.queries';
@@ -28,7 +29,7 @@
 {#if !username.isLoading}
 	{#if userId}
 		<SelectField value={username.data || 'TMDB account'} action={handleDisconnectTmdb}>
-			Connected to
+			{$t('Connected to')}
 			{#snippet icon({ size, iconClass })}
 				<Trash {size} class={classNames(iconClass, '')} />
 			{/snippet}

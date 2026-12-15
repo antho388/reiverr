@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { t, translate } from '$lib/i18n';
 	import { Reload } from 'radix-icons-svelte';
 	import Button from './Button/Button.svelte';
 	import Container from './Container.svelte';
@@ -41,7 +42,9 @@
 		const e = error as { response?: { data?: { message?: string } }; message?: string };
 		const message = e?.response?.data?.message ?? e?.message;
 		if (!message || /network error|failed to fetch/i.test(message)) {
-			return 'The server cannot be reached. Check that it is running and that this device is online.';
+			return translate(
+				'The server cannot be reached. Check that it is running and that this device is online.'
+			);
 		}
 		return message;
 	}
@@ -60,15 +63,15 @@
 			className
 		)}
 	>
-		<h2 class="h3 text-red-400">Could not load {what}</h2>
+		<h2 class="h3 text-red-400">{$t('Could not load {what}', { what: $t(what) })}</h2>
 		<p class="body text-secondary-200">{messageOf(failed[0]?.error)}</p>
-		<Button icon={Reload} action={retry}>Try Again</Button>
+		<Button icon={Reload} action={retry}>{$t('Try Again')}</Button>
 	</Container>
 {:else if loading}
 	<div
 		class={classNames('flex items-center justify-center py-16 text-secondary-300', className)}
 		role="status"
-		aria-label="Loading"
+		aria-label={$t('Loading')}
 	>
 		<Spinner class="w-12 h-12" />
 	</div>

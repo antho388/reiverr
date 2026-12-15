@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { t } from '$lib/i18n';
 	import Container from '$components/Container.svelte';
 	import type { VpnServerDto, VpnSettingsDto } from '$lib/apis/reiverr/reiverr.openapi';
 	import SelectDialog from '$lib/components/Dialog/SelectDialog.svelte';
@@ -87,11 +88,11 @@
 
 <Container>
 	<div class="mb-8">
-		<h1 class="h3 mb-1">VPN</h1>
+		<h1 class="h3 mb-1">{$t('VPN')}</h1>
 		<p class="body">
-			Torrents connect to peers through a free VPN Gate server, without an account. The rest of the
-			server stays on its own connection, and while the tunnel is down torrents connect to nothing.
-			VPN Gate servers are run by volunteers and keep connection logs.
+			{$t(
+				'Torrents connect to peers through a free VPN Gate server, without an account. The rest of the server stays on its own connection, and while the tunnel is down torrents connect to nothing. VPN Gate servers are run by volunteers and keep connection logs.'
+			)}
 		</p>
 	</div>
 
@@ -102,7 +103,7 @@
 	{#if settings}
 		<Container class="flex flex-col space-y-4 max-w-sm">
 			<Toggle
-				label="Download through a VPN"
+				label={$t('Download through a VPN')}
 				checked={settings.enabled}
 				onChange={(enabled) => save({ ...settings, enabled })}
 			/>
@@ -111,7 +112,7 @@
 				onEnter={scrollIntoView({ vertical: 128 })}
 				onClickOrSelect={() => selectCountry(settings)}
 			>
-				Country
+				{$t('Country')}
 				{#snippet icon({ size, iconClass })}
 					<Globe {size} class={classNames(iconClass)} />
 				{/snippet}
@@ -133,7 +134,7 @@
 							: 'progress'}
 				/>
 				{#if !status.killSwitch}
-					<Tag label="Torrents stopped" type="error" />
+					<Tag label={$t('Torrents stopped')} type="error" />
 				{/if}
 			</div>
 			{#if status.server}
@@ -152,7 +153,7 @@
 				action={reconnect}
 				onEnter={scrollIntoView({ vertical: 128 })}
 			>
-				Use Another Server
+				{$t('Use Another Server')}
 			</Button>
 		{/if}
 	{/if}

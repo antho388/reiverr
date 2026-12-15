@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { t } from '$lib/i18n';
 	import { onDestroy } from 'svelte';
 	import Container from '../Container.svelte';
 	import Button from '../Button/Button.svelte';
@@ -42,17 +43,17 @@
 
 <Dialog>
 	<div class="h3 mb-4">
-		{header}
+		{$t(header)}
 	</div>
 	<div class="font-medium text-secondary-300 mb-8">
-		{body}
+		{$t(body)}
 	</div>
 	<Container class="flex flex-col space-y-4">
 		<Button type="secondary" disabled={fetching} onClickOrSelect={() => handleAction(confirm)}>
-			Confirm
+			{$t('Confirm')}
 		</Button>
 		<Button type="secondary" disabled={fetching} onClickOrSelect={() => handleAction(cancel)}>
-			Cancel
+			{$t('Cancel')}
 		</Button>
 	</Container>
 </Dialog>

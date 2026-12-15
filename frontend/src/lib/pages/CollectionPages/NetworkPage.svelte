@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { t } from '$lib/i18n';
 	import { networks } from '$lib/components/Collection/collections';
 	import { loadMore, usePageInfiniteQuery } from '$lib/queries/page-query';
 	import { tmdbQueries } from '$lib/queries/tmdb.queries';
@@ -22,7 +23,7 @@
 	loading={items.isLoading}
 	query={items}
 	title={networkName}
-	subtitle="Network"
+	subtitle={$t('Network')}
 >
 	{#snippet footer()}
 		<div class="-translate-y-80" {@attach loadMore(items)}></div>

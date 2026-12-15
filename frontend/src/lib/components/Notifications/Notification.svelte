@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { t } from '$lib/i18n';
 	import classNames from 'classnames';
 	import { onMount } from 'svelte';
 
@@ -26,9 +27,9 @@
 
 {#if visible && !persistent}
 	<div class={classNames('bg-primary-800 rounded-xl px-6 py-4 w-80 shadow-xl', {})}>
-		<h1 class="mb-1 h5">{title}</h1>
+		<h1 class="mb-1 h5">{$t(title)}</h1>
 		{#if body}
-			<div class="text-secondary-400">{body}</div>
+			<div class="text-secondary-400">{$t(body)}</div>
 		{/if}
 	</div>
 {/if}

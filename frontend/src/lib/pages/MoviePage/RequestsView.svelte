@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { t } from '$lib/i18n';
 	import QueryStatus from '$lib/components/QueryStatus.svelte';
 	import Container from '$lib/components/Container.svelte';
 	import FloatingIconButton from '$lib/components/FloatingIconButton.svelte';
@@ -192,7 +193,7 @@
 					{name}
 				</RequestRow>
 			{:else}
-				<QueryStatus class="m-auto" queries={[tmdbMovie]} what="the movie" />
+				<QueryStatus class="m-auto" queries={[tmdbMovie]} what={$t('the movie')} />
 			{/if}
 		</Container>
 	</Container>

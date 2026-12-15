@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { t } from '$lib/i18n';
 	import type { Snippet } from 'svelte';
 	import Dialog from '../Dialog/Dialog.svelte';
 	import SelectItem from '../SelectItem.svelte';
@@ -34,14 +35,14 @@
 <Dialog>
 	<div class="mb-4">
 		{#if children}{@render children()}{:else}
-			<h1 class="h4">{title}</h1>
-			<p class="text-secondary-300">{subtitle}</p>
+			<h1 class="h4">{$t(title)}</h1>
+			<p class="text-secondary-300">{$t(subtitle)}</p>
 		{/if}
 	</div>
 	<div class="space-y-4">
 		{#each options as option}
 			<SelectItem selected={selectedOption === option} onClickOrSelect={() => handleSelect(option)}>
-				{option}
+				{$t(option)}
 			</SelectItem>
 		{/each}
 	</div>

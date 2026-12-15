@@ -10,8 +10,9 @@ import {
 	userDataQueries
 } from '$lib/queries/user-data.queries';
 import { sessions } from '$lib/stores/session.store';
-import { reiverrApi, user } from '$lib/stores/user.store';
+import { reiverrApi } from '$lib/stores/user.store';
 import { getMediaCapabilities } from './media-capabilities';
+import { locale } from './i18n';
 import { get } from 'svelte/store';
 
 const WATCHED_PROGRESS = 0.9;
@@ -114,7 +115,7 @@ async function tracksOf(
 	const { baseUrl, token } = get(sessions).activeSession ?? { baseUrl: '', token: '' };
 	const url = (path: string) => `${baseUrl}/api/library/${path}?reiverr_token=${token}`;
 	const capabilities = getMediaCapabilities();
-	const language = get(user)?.settings.language?.slice(0, 2);
+	const language = get(locale);
 
 	const videoTracks = await Promise.all(
 		files.map(async (file) => {

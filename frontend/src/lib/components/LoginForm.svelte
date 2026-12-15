@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { t } from '$lib/i18n';
 	import Container from './Container.svelte';
 	import TextField from './TextField.svelte';
 	import Button from './Button/Button.svelte';
@@ -49,9 +50,11 @@
 </script>
 
 <Container class="flex flex-col" focusOnMount>
-	<h1 class="h3 w-full mb-2">Login to Reiverr</h1>
+	<h1 class="h3 w-full mb-2">{$t('Login to Reiverr')}</h1>
 	<div class="body mb-4">
-		If this is your first time logging in, a new account will be created based on your credentials.
+		{$t(
+			'If this is your first time logging in, a new account will be created based on your credentials.'
+		)}
 	</div>
 
 	<TextField
@@ -60,18 +63,18 @@
 		onChange={(e) => baseUrl.set(e)}
 		class="mb-4 w-full"
 	>
-		Server
+		{$t('Server')}
 	</TextField>
 
 	<TextField variant="primary-dark" value={$name} onChange={(e) => name.set(e)} class="mb-4 w-full">
-		Name
+		{$t('Name')}
 	</TextField>
 	<TextField variant="primary-dark" bind:value={password} type="password" class="mb-8 w-full">
-		Password
+		{$t('Password')}
 	</TextField>
 
 	<Button type="primary-dark" disabled={loading} onClickOrSelect={handleLogin} class="mb-4 w-full">
-		Submit
+		{$t('Submit')}
 	</Button>
 
 	{#if error}

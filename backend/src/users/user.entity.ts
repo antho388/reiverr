@@ -65,7 +65,7 @@ export class UserSettingsDto {
 /** @deprecated Use DEFAULT_USER_SETTINGS from user-settings.service.ts instead */
 const DEFAULT_SETTINGS: UserSettingsDto = {
   autoplayTrailers: true,
-  language: 'en',
+  language: '',
   animationDuration: 300,
   // discover: {
   // 	region: 'US',

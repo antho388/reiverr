@@ -16,7 +16,7 @@ export class UserSettings {
 
 const DEFAULT_USER_SETTINGS: UserSettings = {
   autoplayTrailers: true,
-  language: 'en',
+  language: '',
   animationDuration: 300,
   tmdb: {
     sessionId: '',

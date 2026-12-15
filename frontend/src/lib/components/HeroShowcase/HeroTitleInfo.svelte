@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { t } from '$lib/i18n';
 	import classNames from 'classnames';
 	import { DotFilled } from 'radix-icons-svelte';
 	import type { TitleInfoProperty } from './HeroTitleInfo';
@@ -35,7 +36,7 @@
 			<p class="flex-shrink-0">
 				<a href={property.href} target="_blank">
 					{#if property.label}
-						{property.label}
+						{$t(property.label)}
 					{:else if property.icon}
 						<property.icon size={22} />
 					{/if}
@@ -43,7 +44,7 @@
 			</p>
 		{:else if property.label}
 			<p class="flex-shrink-0">
-				{property.label}
+				{$t(property.label)}
 			</p>
 		{:else if property.icon}
 			<span>

@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { t } from '$lib/i18n';
 	import type { ComponentProps } from 'svelte';
 	import type { EpisodeRefDto } from '$lib/apis/reiverr/reiverr.openapi';
 	import type { TmdbSeason } from '$lib/apis/tmdb/tmdb-api';
@@ -101,7 +102,7 @@
 		}}
 	>
 		<span class="text-secondary-400">S{seasonNumber}</span>
-		Season pack
+		{$t('Season pack')}
 	</RequestRow>
 
 	{#each episodes as episode (episode.episode)}

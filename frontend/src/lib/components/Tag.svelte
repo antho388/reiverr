@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { t } from '$lib/i18n';
 	import classNames from 'classnames';
 	import type { IconComponent } from '$lib/components/icon.type';
 
@@ -47,5 +48,5 @@
 			})}
 		/>
 	{/if}
-	{label}
+	{$t(label)}
 </div>

@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { translate } from '$lib/i18n';
 	import type { TmdbSeries } from '$lib/apis/tmdb/tmdb-api';
 	import { formatThousands } from '$lib/utils';
 	import { navigate } from '../StackRouter/stack-router.store';
@@ -32,9 +33,21 @@
 						videoUrl,
 						infoProperties: [
 							...(series.status !== 'Ended'
-								? [{ label: `Since ${new Date(series.first_air_date ?? 0).getFullYear()}` }]
+								? [
+										{
+											label: translate('Since {year}', {
+												year: new Date(series.first_air_date ?? 0).getFullYear()
+											})
+										}
+									]
 								: series.last_air_date
-									? [{ label: `Ended ${new Date(series.last_air_date).getFullYear()}` }]
+									? [
+											{
+												label: translate('Ended {year}', {
+													year: new Date(series.last_air_date).getFullYear()
+												})
+											}
+										]
 									: []),
 							...(series.vote_average
 								? [

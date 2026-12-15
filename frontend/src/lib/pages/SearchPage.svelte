@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { t } from '$lib/i18n';
 	import QueryStatus from '$lib/components/QueryStatus.svelte';
 	import Container from '$components/Container.svelte';
 	import { scrollIntoView, Selectable } from '$lib/selectable';
@@ -61,7 +62,7 @@
 				class="bg-transparent outline-none placeholder:text-secondary-400"
 				bind:value={searchQuery}
 				oninput={() => handleInput(searchQuery)}
-				placeholder="Search titles..."
+				placeholder={$t('Search titles...')}
 				bind:this={searchInput}
 			/>
 		</Container>
@@ -77,9 +78,9 @@
 			<QueryStatus
 				class="px-4"
 				queries={[results]}
-				what="the results"
+				what={$t('the results')}
 				empty={results.data?.length === 0}
-				emptyText="No titles match your search."
+				emptyText={$t('No titles match your search.')}
 			/>
 		{/if}
 	</div>

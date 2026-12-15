@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { t } from '$lib/i18n';
 	import Scrollable from '$lib/components/Carousel/Scrollable.svelte';
 	import Container from '$lib/components/Container.svelte';
 	import FloatingHeader from '$lib/components/FloatingHeader.svelte';
@@ -113,7 +114,7 @@
 </script>
 
 <FloatingHeader visible={$topVisible} class="px-32">
-	<h2 class="uppercase text-zinc-300 font-semibold tracking-wider text-base">My List</h2>
+	<h2 class="uppercase text-zinc-300 font-semibold tracking-wider text-base">{$t('My List')}</h2>
 	<TitleText title={status === 'unwatched' ? 'Unwatched' : 'Watched'} size="sm" />
 </FloatingHeader>
 
@@ -124,7 +125,7 @@
 				<Scrollable class="mx-32 flex items-end space-x-8" fadeWidth={3}>
 					<div class="flex-shrink-0">
 						<div class="uppercase text-secondary-300 font-semibold tracking-wider text-sm mb-2">
-							Media Type
+							{$t('Media Type')}
 						</div>
 						<Container direction="horizontal" class="flex space-x-4">
 							{#each CATEGORIES as option (option.value)}
@@ -140,7 +141,7 @@
 					</div>
 					<div class="flex-shrink-0">
 						<div class="uppercase text-secondary-300 font-semibold tracking-wider text-sm mb-2">
-							On Disk
+							{$t('On Disk')}
 						</div>
 						<Container direction="horizontal" class="flex space-x-4">
 							{#each AVAILABILITIES as option (option.value)}
@@ -156,7 +157,7 @@
 					</div>
 					<div class="flex-shrink-0">
 						<div class="uppercase text-secondary-300 font-semibold tracking-wider text-sm mb-2">
-							Sort By
+							{$t('Sort By')}
 						</div>
 						<Container direction="horizontal" class="flex space-x-4">
 							{#each SORTS as option (option.value)}
@@ -207,7 +208,7 @@
 							<div {@attach loadMore(titles)}></div>
 						</div>
 					{:else if titles.isLoading}
-						<Container class="h-ghost m-auto px-32">Loading...</Container>
+						<Container class="h-ghost m-auto px-32">{$t('Loading...')}</Container>
 					{:else if titles.error}
 						<Container focusOnMount class="h-ghost m-auto px-32 text-red-400">
 							{errorMessage(titles.error)}

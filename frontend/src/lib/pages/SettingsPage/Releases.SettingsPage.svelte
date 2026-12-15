@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { t } from '$lib/i18n';
 	import Container from '$components/Container.svelte';
 	import type { ReleasePreferencesDto } from '$lib/apis/reiverr/reiverr.openapi';
 	import SelectDialog from '$lib/components/Dialog/SelectDialog.svelte';
@@ -51,35 +52,36 @@
 </script>
 
 <Container class="max-w-sm" onEnter={scrollIntoView({ vertical: 64 })}>
-	<h1 class="h3 mb-2">Releases</h1>
+	<h1 class="h3 mb-2">{$t('Releases')}</h1>
 	<p class="body mb-8">
-		What you request is downloaded from the release that fits these settings best: the quality, then
-		the audio, then how well it is shared.
+		{$t(
+			'What you request is downloaded from the release that fits these settings best: the quality, then the audio, then how well it is shared.'
+		)}
 	</p>
 	<Container class="flex flex-col space-y-4">
 		<SelectField
 			value={QUALITY_LABELS[preferences.quality]}
 			onClickOrSelect={() => choose('Quality', QUALITY_LABELS, preferences.quality)}
 		>
-			Quality
+			{$t('Quality')}
 		</SelectField>
 		<SelectField
 			value={AUDIO_LABELS[preferences.audio]}
 			onClickOrSelect={() => choose('Audio', AUDIO_LABELS, preferences.audio)}
 		>
-			Audio
+			{$t('Audio')}
 		</SelectField>
 		<div class="pt-4">
-			<h2 class="h4 mb-2 text-secondary-300">Advanced</h2>
+			<h2 class="h4 mb-2 text-secondary-300">{$t('Advanced')}</h2>
 			<div class="flex items-center justify-between text-lg font-medium text-secondary-100 py-2">
-				<label class="mr-2" for="manual-releases">Choose releases myself</label>
+				<label class="mr-2" for="manual-releases">{$t('Choose releases myself')}</label>
 				<Toggle
 					checked={preferences.mode === 'manual'}
 					onChange={(manual) => save({ mode: manual ? 'manual' : 'auto' })}
 				/>
 			</div>
 			<p class="text-secondary-400">
-				Requests then wait until you pick a release for them on the page of the title.
+				{$t('Requests then wait until you pick a release for them on the page of the title.')}
 			</p>
 		</div>
 	</Container>

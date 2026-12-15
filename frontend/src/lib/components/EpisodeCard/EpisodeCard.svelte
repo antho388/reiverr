@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { locale } from '$lib/i18n';
 	import type { ContainerProps } from '$lib/components/Container.type';
 	import { Selectable } from '$lib/selectable';
 
@@ -197,7 +198,7 @@
 				•
 				<span>
 					{#if releaseDate > 0 && releaseDate > Date.now()}
-						{new Date(releaseDate).toLocaleDateString('en-US', {
+						{new Date(releaseDate).toLocaleDateString($locale, {
 							weekday: 'short',
 							month: 'short',
 							day: 'numeric'
@@ -212,7 +213,7 @@
 			<StatusTags tags={statusTags} size="sm" direction="right" />
 			<!-- <div class="text-secondary-300 font-medium">
 				{#if releaseDate > 0 && releaseDate > Date.now()}
-					{new Date(releaseDate).toLocaleDateString('en-US', {
+					{new Date(releaseDate).toLocaleDateString($locale, {
 						weekday: 'short',
 						month: 'short',
 						day: 'numeric'

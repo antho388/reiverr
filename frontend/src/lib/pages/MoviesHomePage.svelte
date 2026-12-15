@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { t } from '$lib/i18n';
 	import QueryStatus from '$lib/components/QueryStatus.svelte';
 	import CollectionCard from '$lib/components/Collection/CollectionCard.svelte';
 	import { collectionsList, companiesList } from '$lib/components/Collection/collections';
@@ -79,12 +80,12 @@
 		<QueryStatus
 			class="mx-32"
 			queries={[trendingQuery, digitalReleasesQuery, upcomingQuery]}
-			what="the movies"
+			what={$t('the movies')}
 		/>
 		{#if continueWatching.data?.length}
 			<Carousel scrollClass="px-32" onEnter={scrollIntoView({ top: 128 })}>
 				{#snippet header()}
-					<span>Continue Watching</span>
+					<span>{$t('Continue Watching')}</span>
 				{/snippet}
 				{#each continueWatching.data as item, index (item.tmdbId)}
 					<TmdbCard
@@ -110,7 +111,7 @@
 		{#if trending}
 			<Carousel scrollClass="px-32" onEnter={scrollIntoView({ top: 128 })}>
 				{#snippet header()}
-					<span>Trending</span>
+					<span>{$t('Trending')}</span>
 				{/snippet}
 				{#each trending as item}
 					<TmdbCard onEnter={scrollIntoView({ left: 128 })} size="lg" {item} />
@@ -136,7 +137,7 @@
 		{#if digitalReleases}
 			<Carousel scrollClass="px-32" onEnter={scrollIntoView({ top: 128 })}>
 				{#snippet header()}
-					<span>New Digital Releases</span>
+					<span>{$t('New Digital Releases')}</span>
 				{/snippet}
 				{#each digitalReleases as item}
 					<TmdbCard onEnter={scrollIntoView({ left: 128 })} size="lg" {item} />
@@ -162,7 +163,7 @@
 		{#if upcomingMovies}
 			<Carousel scrollClass="px-32" onEnter={scrollIntoView({ top: 128 })}>
 				{#snippet header()}
-					<span>Upcoming Movies</span>
+					<span>{$t('Upcoming Movies')}</span>
 				{/snippet}
 				{#each upcomingMovies as item}
 					<TmdbCard onEnter={scrollIntoView({ left: 128 })} size="lg" {item} />
@@ -211,7 +212,7 @@
 
 		<Carousel scrollClass="px-32" onEnter={scrollIntoView({ top: 128 })}>
 			{#snippet header()}
-				<span>Collections</span>
+				<span>{$t('Collections')}</span>
 			{/snippet}
 			{#each collectionsList as collection}
 				<CollectionCard onEnter={scrollIntoView({ left: 128 })} {collection} />
@@ -250,7 +251,7 @@
 
 		<Carousel scrollClass="px-32" onEnter={scrollIntoView({ top: 128 })}>
 			{#snippet header()}
-				<span>Production Companies</span>
+				<span>{$t('Production Companies')}</span>
 			{/snippet}
 			{#each companiesList as company}
 				<CompanyCard onEnter={scrollIntoView({ left: 128 })} {company} />

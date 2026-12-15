@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { t } from '$lib/i18n';
 	import Container from '$components/Container.svelte';
 	import { Check, Trash } from 'radix-icons-svelte';
 	import Button from '../../components/Button/Button.svelte';
@@ -70,7 +71,7 @@
 	{/if}
 	<Container class="flex flex-col space-y-4">
 		<Button type="primary-dark" disabled={isPrimary} icon={Check} action={makePrimary}>
-			Make Primary
+			{$t('Make Primary')}
 		</Button>
 		<Button
 			type="primary-dark"
@@ -78,7 +79,7 @@
 			icon={Trash}
 			onClickOrSelect={confirmRemove}
 		>
-			Remove Folder
+			{$t('Remove Folder')}
 		</Button>
 	</Container>
 </Dialog>

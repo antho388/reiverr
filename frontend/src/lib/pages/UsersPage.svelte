@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { t } from '$lib/i18n';
 	import Container from '$components/Container.svelte';
 	import classNames from 'classnames';
 	import { Plus, Trash } from 'radix-icons-svelte';
@@ -33,7 +34,7 @@
 <div class="px-32 py-16 h-full flex flex-col items-center justify-center">
 	{#await users then users}
 		{#if users?.length}
-			<h1 class="h1 mb-16">Who is watching?</h1>
+			<h1 class="h1 mb-16">{$t('Who is watching?')}</h1>
 			<Container direction="grid" gridCols={4} class="flex space-x-8 mb-16">
 				{#each users as item}
 					{@const user = item.user}
@@ -64,7 +65,7 @@
 					}}
 					icon={Trash}
 				>
-					Remove all Accounts
+					{$t('Remove all Accounts')}
 				</Button>
 			</Container>
 		{:else}

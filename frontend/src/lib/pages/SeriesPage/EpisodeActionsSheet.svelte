@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { t } from '$lib/i18n';
 	import Button from '$lib/components/Button/Button.svelte';
 	import Container from '$lib/components/Container.svelte';
 	import ConfirmDialog from '$lib/components/Dialog/ConfirmDialog.svelte';
@@ -86,7 +87,9 @@
 </script>
 
 <Sheet size="lg" onClose={() => componentStack.close()}>
-	<div class="text-secondary-400 font-medium text-lg">Season {season} Episode {episode}</div>
+	<div class="text-secondary-400 font-medium text-lg">
+		{$t('Season {season} Episode {episode}', { season, episode })}
+	</div>
 	<h1 class="h3 mb-2">{name}</h1>
 	<div class="mb-8">
 		{#if statusTags.primary || statusTags.secondary}
@@ -95,13 +98,13 @@
 				<p class="body mt-2">{statusTags.primary.detail}</p>
 			{/if}
 		{:else}
-			<p class="body">Not requested</p>
+			<p class="body">{$t('Not requested')}</p>
 		{/if}
 	</div>
 
 	<Container class="flex flex-col space-y-4">
 		{#if onDisk}
-			<Button icon={Play} type="primary-dark" action={play} focusOnMount>Play</Button>
+			<Button icon={Play} type="primary-dark" action={play} focusOnMount>{$t('Play')}</Button>
 		{/if}
 		{#if userData?.watched}
 			<Button
@@ -110,7 +113,7 @@
 				action={() => setWatched(false)}
 				focusOnMount={!onDisk}
 			>
-				Mark as Unwatched
+				{$t('Mark as Unwatched')}
 			</Button>
 		{:else}
 			<Button
@@ -119,7 +122,7 @@
 				action={() => setWatched(true)}
 				focusOnMount={!onDisk}
 			>
-				Mark as Watched
+				{$t('Mark as Watched')}
 			</Button>
 		{/if}
 		{#if seasonEpisodes.length}

@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { t } from '$lib/i18n';
 	import { ExternalLink, InfoCircled } from 'radix-icons-svelte';
 	import { PLATFORM_WEB } from '../../constants';
 	import { localSettings } from '../../stores/localstorage.store';
@@ -26,8 +27,10 @@
 		<div class="flex items-center justify-center text-secondary-500 mb-4">
 			<InfoCircled size={64} />
 		</div>
-		<h1 class="h3 text-center">Update Available</h1>
-		<div class="body mb-8 text-center">Reiverr {version} is now available.</div>
+		<h1 class="h3 text-center">{$t('Update Available')}</h1>
+		<div class="body mb-8 text-center">
+			{$t('Reiverr {version} is now available.', { version })}
+		</div>
 		<Container class="flex space-x-4" direction="horizontal">
 			<Button
 				type="primary-dark"
@@ -36,7 +39,7 @@
 					close();
 				}}
 			>
-				Disable Update Checking
+				{$t('Disable Update Checking')}
 			</Button>
 			{#if PLATFORM_WEB}
 				<Button
@@ -47,7 +50,7 @@
 					focusOnMount
 					defaultFocus
 				>
-					Open Releases
+					{$t('Open Releases')}
 				</Button>
 			{/if}
 		</Container>

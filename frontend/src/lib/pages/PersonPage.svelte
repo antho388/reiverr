@@ -1,4 +1,6 @@
 <script lang="ts">
+	import { get } from 'svelte/store';
+	import { locale, t, translate } from '$lib/i18n';
 	import QueryStatus from '$lib/components/QueryStatus.svelte';
 	import type { TmdbItemDto } from '$lib/apis/reiverr/reiverr.openapi';
 	import type { TmdbPersonFull } from '$lib/apis/tmdb/tmdb-api';
@@ -24,13 +26,16 @@
 
 		if (person.birthday) {
 			properties.push({
-				label: `Born ${new Date(person.birthday).toLocaleDateString('en-US', {
-					year: 'numeric',
-					month: 'long',
-					day: 'numeric'
-				})} (${Math.floor(
-					(new Date().getTime() - new Date(person.birthday).getTime()) / 1000 / 60 / 60 / 24 / 365
-				)} years old)`
+				label: translate('Born {date} ({age} years old)', {
+					date: new Date(person.birthday).toLocaleDateString(get(locale), {
+						year: 'numeric',
+						month: 'long',
+						day: 'numeric'
+					}),
+					age: Math.floor(
+						(new Date().getTime() - new Date(person.birthday).getTime()) / 1000 / 60 / 60 / 24 / 365
+					)
+				})
 			});
 		}
 
@@ -64,7 +69,7 @@
 </script>
 
 {#if person}
-	<CollectionPage {items} subtitle="Person" title={person.name ?? 'Unknown'}>
+	<CollectionPage {items} subtitle={$t('Person')} title={person.name ?? 'Unknown'}>
 		{#snippet header()}
 			<div class="flex space-x-8">
 				<div
@@ -84,6 +89,6 @@
 	</CollectionPage>
 {:else}
 	<div class="p-32">
-		<QueryStatus queries={[personQuery]} what="this person" />
+		<QueryStatus queries={[personQuery]} what={$t('this person')} />
 	</div>
 {/if}

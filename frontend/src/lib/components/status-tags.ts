@@ -1,3 +1,4 @@
+import { translate } from '$lib/i18n';
 import type {
 	FulfilmentStatusDto,
 	MediaFileDto,
@@ -95,9 +96,14 @@ function getDownloadTag(torrent?: TorrentDto, torrentItem?: TorrentItemDto): Sta
 			const percent = `${Math.floor(progressOf(torrentItem) * 100)}%`;
 
 			return torrent?.peers === 0
-				? { label: `Stalled ${percent}`, shortLabel: percent, icon: Pause, type: 'progress' }
+				? {
+						label: translate('Stalled {percent}', { percent }),
+						shortLabel: percent,
+						icon: Pause,
+						type: 'progress'
+					}
 				: {
-						label: `Downloading ${percent}`,
+						label: translate('Downloading {percent}', { percent }),
 						shortLabel: percent,
 						icon: Download,
 						type: 'progress'
@@ -160,7 +166,12 @@ function getSecondaryTag({ fulfilment, files }: StatusTagsInput): StatusTag | un
 
 	const until = formatTimeUntil(cleanupAt);
 
-	return { label: `Deleted in ${until}`, shortLabel: until, icon: Trash, type: 'error' };
+	return {
+		label: translate('Deleted in {until}', { until }),
+		shortLabel: until,
+		icon: Trash,
+		type: 'error'
+	};
 }
 
 export function getStatusTags(input: StatusTagsInput): MediaStatusTags {

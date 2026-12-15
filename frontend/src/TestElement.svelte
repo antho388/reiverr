@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { t } from '$lib/i18n';
 	import { Selectable } from '$lib/selectable';
 	import { onMount } from 'svelte';
 	import Container from '$components/Container.svelte';
@@ -18,6 +19,6 @@
 			'bg-red-500': $hasFocusWithin
 		})}
 	>
-		Hello world!
+		{$t('Hello world!')}
 	</h1>
 </Container>

@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { t } from '$lib/i18n';
 	import Button from '../Button/Button.svelte';
 	import { useComponentStack } from '../StackRouter/stack-router.store';
 	import { scrollIntoView } from '$lib/selectable';
@@ -20,7 +21,7 @@
 
 <Dialog>
 	<h1 class="h3 mb-4 flex items-center space-x-4">
-		<span>Subtitles</span>
+		<span>{$t('Subtitles')}</span>
 		<TextAlignLeft size={32} />
 	</h1>
 	<div class="flex flex-col space-y-4 overflow-y-auto scrollbar-hide flex-1 px-4 -mx-4 py-2 -my-2">
@@ -38,7 +39,7 @@
 					<Check size={24} />
 				</div>
 			{/if}
-			<div class="text-left">No Subtitles</div>
+			<div class="text-left">{$t('No Subtitles')}</div>
 		</Button>
 		{#each available as subtitles}
 			{@const language = subtitles.lang && getLanguageName(subtitles.lang)}

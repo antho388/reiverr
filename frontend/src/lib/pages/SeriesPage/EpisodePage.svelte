@@ -1,4 +1,6 @@
 <script lang="ts">
+	import { get } from 'svelte/store';
+	import { locale, t, translate } from '$lib/i18n';
 	import QueryStatus from '$lib/components/QueryStatus.svelte';
 	import Container from '$components/Container.svelte';
 	import type { SeasonEpisodeDto } from '$lib/apis/reiverr/reiverr.openapi';
@@ -46,11 +48,13 @@
 
 		if (episode.air_date) {
 			properties.push({
-				label: `Aired on ${new Date(episode.air_date).toLocaleDateString('en-US', {
-					year: 'numeric',
-					month: 'long',
-					day: 'numeric'
-				})}`
+				label: translate('Aired on {date}', {
+					date: new Date(episode.air_date).toLocaleDateString(get(locale), {
+						year: 'numeric',
+						month: 'long',
+						day: 'numeric'
+					})
+				})
 			});
 		}
 
@@ -96,26 +100,26 @@
 				{/snippet}
 			</TitleProperties>
 			<Container direction="horizontal" class="flex mt-8 space-x-4" focusOnMount>
-				<Button class="mr-4" action={play} icon={Play}>Play</Button>
+				<Button class="mr-4" action={play} icon={Play}>{$t('Play')}</Button>
 
 				{#if isWatched}
 					<Button
 						action={() => setEpisodeWatched(id, seasonNumber, episodeNumber, false)}
 						icon={Check}
 					>
-						Mark as Unwatched
+						{$t('Mark as Unwatched')}
 					</Button>
 				{:else}
 					<Button
 						action={() => setEpisodeWatched(id, seasonNumber, episodeNumber, true)}
 						icon={Check}
 					>
-						Mark as Watched
+						{$t('Mark as Watched')}
 					</Button>
 				{/if}
 
 				{#if PLATFORM_WEB}
-					<Button icon={ExternalLink} iconPosition="after">Open In TMDB</Button>
+					<Button icon={ExternalLink} iconPosition="after">{$t('Open In TMDB')}</Button>
 				{/if}
 			</Container>
 		</HeroCarousel>
@@ -124,9 +128,9 @@
 	<div class="p-32">
 		<QueryStatus
 			queries={[tmdbSeries]}
-			what="this episode"
+			what={$t('this episode')}
 			empty={!!tmdbSeries.data}
-			emptyText="This episode is not in the series any more."
+			emptyText={$t('This episode is not in the series any more.')}
 		/>
 	</div>
 {/if}

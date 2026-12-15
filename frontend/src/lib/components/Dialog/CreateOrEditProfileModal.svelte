@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { t } from '$lib/i18n';
 	import { EyeClosed, EyeOpen, Trash, Upload } from 'radix-icons-svelte';
 	import { get } from 'svelte/store';
 	import { type ReiverrUser } from '../../apis/reiverr/reiverr-api';
@@ -178,13 +179,13 @@
 			<h1 class="h3">
 				{createNew ? 'Create Account' : 'Edit Profile'}
 			</h1>
-			<TextField variant="primary-dark" bind:value={name}>name</TextField>
+			<TextField variant="primary-dark" bind:value={name}>{$t('name')}</TextField>
 			<SelectField
 				type="primary-dark"
 				value={profilePictureTitle}
 				onClickOrSelect={() => tab.set(Tabs.ProfilePictures)}
 			>
-				Profile Picture
+				{$t('Profile Picture')}
 			</SelectField>
 			{#if oldPasswordNeeded}
 				<Container direction="horizontal" class="flex space-x-4 items-end">
@@ -194,7 +195,7 @@
 						bind:value={oldPassword}
 						type={oldPasswordVisible ? 'text' : 'password'}
 					>
-						Old Password
+						{$t('Old Password')}
 					</TextField>
 					<IconToggle
 						type="primary-dark"
@@ -210,7 +211,7 @@
 					bind:value={newPassword}
 					type={newPasswordVisible ? 'text' : 'password'}
 				>
-					New Password
+					{$t('New Password')}
 				</TextField>
 				<IconToggle
 					type="primary-dark"
@@ -220,13 +221,18 @@
 			</Container>
 			{#if isAdmin || admin}
 				<div class="flex justify-between">
-					<label>Admin</label>
-					<Toggle bind:checked={isAdmin}>Admin</Toggle>
+					<label>{$t('Admin')}</label>
+					<Toggle bind:checked={isAdmin}>{$t('Admin')}</Toggle>
 				</div>
 			{/if}
 			{#if $userStore?.isAdmin && !createNew}
-				<TextField variant="primary-dark" type="number" bind:value={quota} placeholder="No quota">
-					Storage quota in GB (empty for no quota)
+				<TextField
+					variant="primary-dark"
+					type="number"
+					bind:value={quota}
+					placeholder={$t('No quota')}
+				>
+					{$t('Storage quota in GB (empty for no quota)')}
 				</TextField>
 			{/if}
 			{#if errorMessage}
@@ -234,7 +240,7 @@
 			{/if}
 			<Container direction="horizontal" class="flex space-x-4 pt-4 *:flex-1">
 				{#if !createNew}
-					<Button type="primary-dark" disabled={!stale} action={save}>Save</Button>
+					<Button type="primary-dark" disabled={!stale} action={save}>{$t('Save')}</Button>
 					<Button
 						type="primary-dark"
 						icon={Trash}
@@ -248,10 +254,10 @@
 								}
 							})}
 					>
-						Delete Account
+						{$t('Delete Account')}
 					</Button>
 				{:else}
-					<Button type="primary-dark" disabled={!complete} action={create}>Create</Button>
+					<Button type="primary-dark" disabled={!complete} action={create}>{$t('Create')}</Button>
 				{/if}
 			</Container>
 		</Tab>
@@ -264,7 +270,7 @@
 				e.stopPropagation();
 			}}
 		>
-			<h1 class="h3 mb-6">Select Profile Picture</h1>
+			<h1 class="h3 mb-6">{$t('Select Profile Picture')}</h1>
 			<Container direction="grid" gridCols={3} class="grid grid-cols-3 gap-4 w-max">
 				<ProfileIcon
 					url={profilePictures.ana}

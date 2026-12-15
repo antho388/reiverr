@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { t } from '$lib/i18n';
 	import type { MediaFileDto, ReleaseDto } from '$lib/apis/reiverr/reiverr.openapi';
 	import Container from '$lib/components/Container.svelte';
 	import FloatingIconButton from '$lib/components/FloatingIconButton.svelte';
@@ -163,7 +164,7 @@
 		style="backface-visibility: hidden"
 	>
 		{#if selection}
-			<div class="text-lg font-semibold text-secondary-400 mb-4">Selected</div>
+			<div class="text-lg font-semibold text-secondary-400 mb-4">{$t('Selected')}</div>
 			<div class="mb-8">
 				<ListRow onEnter={scrollIntoView({ vertical: 96 })} onClickOrSelect={clear} focusOnMount>
 					{#snippet children({ hasFocus })}
@@ -187,7 +188,7 @@
 									hasFocus ? 'flex' : 'hidden'
 								)}
 							>
-								Unselect
+								{$t('Unselect')}
 								<Cross2 size={24} class="ml-2" />
 							</span>
 						</div>
@@ -196,7 +197,7 @@
 			</div>
 		{/if}
 		{#if otherFiles.length}
-			<div class="text-lg font-semibold text-secondary-400 mb-4">On disk</div>
+			<div class="text-lg font-semibold text-secondary-400 mb-4">{$t('On disk')}</div>
 			<div class="space-y-4">
 				{#each otherFiles as file, index (file.id)}
 					<ListRow
@@ -216,7 +217,7 @@
 										hasFocus ? 'flex' : 'hidden'
 									)}
 								>
-									Select
+									{$t('Select')}
 								</span>
 							</div>
 						{/snippet}
@@ -225,10 +226,10 @@
 			</div>
 		{/if}
 		{#if selection || otherFiles.length}
-			<div class="text-lg font-semibold text-secondary-400 mt-8 mb-4">Torrents</div>
+			<div class="text-lg font-semibold text-secondary-400 mt-8 mb-4">{$t('Torrents')}</div>
 		{/if}
 		{#if releases.isPending}
-			<div class="text-2xl font-medium text-secondary-400 my-8">Searching indexers...</div>
+			<div class="text-2xl font-medium text-secondary-400 my-8">{$t('Searching indexers...')}</div>
 		{:else if releases.error}
 			<div class="text-2xl font-medium text-red-400 my-8">{errorMessage(releases.error)}</div>
 		{:else}
@@ -254,7 +255,7 @@
 											hidden: hasFocus
 										})}
 									>
-										On server
+										{$t('On server')}
 									</span>
 								{/if}
 								<span
@@ -263,7 +264,7 @@
 										hasFocus ? 'flex' : 'hidden'
 									)}
 								>
-									Select
+									{$t('Select')}
 								</span>
 							</div>
 						{/snippet}
@@ -272,7 +273,7 @@
 			</div>
 			{#if !releaseList.length}
 				<div class="text-2xl font-medium text-secondary-400 my-8">
-					No torrents found for this movie.
+					{$t('No torrents found for this movie.')}
 				</div>
 			{/if}
 		{/if}

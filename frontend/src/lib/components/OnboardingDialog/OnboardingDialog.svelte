@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { t } from '$lib/i18n';
 	import { ArrowRight, Cross1 } from 'radix-icons-svelte';
 	import Button from '../Button/Button.svelte';
 	import Container from '../Container.svelte';
@@ -16,10 +17,11 @@
 
 <Dialog size="lg" onClose={() => finalizeSetup()}>
 	{#snippet children({ close })}
-		<h1 class="h2 mb-4">Welcome to Reiverr</h1>
+		<h1 class="h2 mb-4">{$t('Welcome to Reiverr')}</h1>
 		<div class="body mb-8">
-			Looks like this is a new account. To get most out of Reiverr, connect to TMDB for personalized
-			recommendations and configure media sources to stream content.
+			{$t(
+				'Looks like this is a new account. To get most out of Reiverr, connect to TMDB for personalized recommendations and configure media sources to stream content.'
+			)}
 		</div>
 		<Container direction="horizontal" class="space-x-4">
 			<Button
@@ -31,9 +33,9 @@
 					close();
 				}}
 			>
-				Go to settings
+				{$t('Go to settings')}
 			</Button>
-			<Button type="primary-dark" onClickOrSelect={() => close()}>Dismiss</Button>
+			<Button type="primary-dark" onClickOrSelect={() => close()}>{$t('Dismiss')}</Button>
 		</Container>
 	{/snippet}
 </Dialog>

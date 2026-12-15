@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { t, translate } from '$lib/i18n';
 	import QueryStatus from '$lib/components/QueryStatus.svelte';
 	import Container from '$components/Container.svelte';
 	import type { LibraryFolderDto, LibrarySettingsDto } from '$lib/apis/reiverr/reiverr.openapi';
@@ -107,7 +108,7 @@
 			for (const path of Object.keys(current[other.key])) disabled[path] = other.label;
 		}
 		createModal(FolderPickerDialog, {
-			title: `Add a ${group.label.toLowerCase()}`,
+			title: translate(`Add a ${group.label.toLowerCase()}`),
 			disabled,
 			onSelect: (folder: string) =>
 				saveFolders(current, group.key, {
@@ -142,11 +143,11 @@
 
 <Container>
 	<div class="mb-8">
-		<h1 class="h3 mb-1">Library</h1>
+		<h1 class="h3 mb-1">{$t('Library')}</h1>
 		<p class="body">
-			Downloaded episodes are imported into the library folders, new titles into the primary one.
-			Files that no request keeps are deleted at the cleanup. Once a disk is at the disk limit,
-			nothing more is downloaded for anyone until there is room again.
+			{$t(
+				'Downloaded episodes are imported into the library folders, new titles into the primary one. Files that no request keeps are deleted at the cleanup. Once a disk is at the disk limit, nothing more is downloaded for anyone until there is room again.'
+			)}
 		</p>
 	</div>
 	{#if settings}
@@ -177,7 +178,7 @@
 						{/each}
 					</Container>
 				{:else}
-					<p class="text-secondary-400 mb-4">None</p>
+					<p class="text-secondary-400 mb-4">{$t('None')}</p>
 				{/if}
 				<Button
 					icon={Plus}
@@ -206,11 +207,11 @@
 			<TextField
 				type="number"
 				value={diskLimit}
-				placeholder="No limit"
+				placeholder={$t('No limit')}
 				onEnter={scrollIntoView({ vertical: 128 })}
 				onChange={(e) => (diskLimitInput = e)}
 			>
-				Disk limit (percent of a disk in use, empty for no limit)
+				{$t('Disk limit (percent of a disk in use, empty for no limit)')}
 			</TextField>
 			{#if diskLimitError}
 				<p class="error">{diskLimitError}</p>
@@ -222,9 +223,9 @@
 			action={saveDiskLimit}
 			onEnter={scrollIntoView({ vertical: 128 })}
 		>
-			Save Disk Limit
+			{$t('Save Disk Limit')}
 		</Button>
 	{:else}
-		<QueryStatus queries={[settingsQuery]} what="the library settings" />
+		<QueryStatus queries={[settingsQuery]} what={$t('the library settings')} />
 	{/if}
 </Container>

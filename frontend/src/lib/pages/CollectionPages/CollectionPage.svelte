@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { t } from '$lib/i18n';
 	import QueryStatus from '$lib/components/QueryStatus.svelte';
 	import TmdbCard from '$lib/components/Card/TmdbCard.svelte';
 	import CardGrid from '$lib/components/CardGrid.svelte';
@@ -56,7 +57,7 @@
 		{#if query?.isError || (loading && !items.length)}
 			<div class="flex flex-col items-center justify-center h-full px-32">
 				<QueryStatus queries={query ? [query] : []} what={title} />
-				{#if !query}<h2 class="h-ghost">Loading...</h2>{/if}
+				{#if !query}<h2 class="h-ghost">{$t('Loading...')}</h2>{/if}
 			</div>
 		{:else if items.length}
 			<CardGrid>
@@ -77,7 +78,7 @@
 			</CardGrid>
 		{:else}
 			<div class="flex flex-col items-center justify-center h-full">
-				<h2 class="h-ghost">No results found</h2>
+				<h2 class="h-ghost">{$t('No results found')}</h2>
 			</div>
 		{/if}
 	</div>

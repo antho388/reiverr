@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { t } from '$lib/i18n';
 	import Container from '$components/Container.svelte';
 	import type { IndexerDto } from '$lib/apis/reiverr/reiverr.openapi';
 	import { downloadsQueries, updateDownloadSettings } from '$lib/queries/downloads.queries';
@@ -55,10 +56,11 @@
 
 <Container>
 	<div class="mb-8">
-		<h1 class="h3 mb-1">Downloads</h1>
+		<h1 class="h3 mb-1">{$t('Downloads')}</h1>
 		<p class="body">
-			Indexers are searched for the torrents of requested episodes. Downloaded episodes are added to
-			the series library folder.
+			{$t(
+				'Indexers are searched for the torrents of requested episodes. Downloaded episodes are added to the series library folder.'
+			)}
 		</p>
 	</div>
 	{#if indexersQuery.data}
@@ -70,7 +72,7 @@
 					onEnter={scrollIntoView({ vertical: 128 })}
 					onClickOrSelect={() => editIndexer(indexers, indexer)}
 				>
-					Indexer
+					{$t('Indexer')}
 					{#snippet icon({ size, iconClass })}
 						<Pencil2 {size} class={classNames(iconClass)} />
 					{/snippet}
@@ -82,7 +84,7 @@
 			onEnter={scrollIntoView({ vertical: 128 })}
 			onClickOrSelect={() => editIndexer(indexers)}
 		>
-			Add Indexer
+			{$t('Add Indexer')}
 		</Button>
 	{:else if indexersQuery.error}
 		<p class="error">{errorMessage(indexersQuery.error)}</p>
@@ -91,7 +93,7 @@
 	{#if settings}
 		<Container class="mt-8 max-w-sm">
 			<Toggle
-				label="Download subtitles found in torrents"
+				label={$t('Download subtitles found in torrents')}
 				checked={settings.downloadSubtitles}
 				onChange={(e) => saveDownloadSubtitles(e)}
 			/>
@@ -110,7 +112,7 @@
 			onEnter={scrollIntoView({ vertical: 128 })}
 			onChange={(e) => (seedRatioInput = e)}
 		>
-			Seed ratio (uploaded / downloaded, 0 to not seed)
+			{$t('Seed ratio (uploaded / downloaded, 0 to not seed)')}
 		</TextField>
 		{#if seedRatioError}
 			<p class="error">{seedRatioError}</p>
@@ -122,6 +124,6 @@
 		action={saveSeedRatio}
 		onEnter={scrollIntoView({ vertical: 128 })}
 	>
-		Save Seed Ratio
+		{$t('Save Seed Ratio')}
 	</Button>
 </Container>

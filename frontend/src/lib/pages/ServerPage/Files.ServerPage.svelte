@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { t } from '$lib/i18n';
 	import type { LibraryFolderDto } from '$lib/apis/reiverr/reiverr.openapi';
 	import Button from '$lib/components/Button/Button.svelte';
 	import Scrollable from '$lib/components/Carousel/Scrollable.svelte';
@@ -308,7 +309,7 @@
 			class="max-w-md"
 			onClickOrSelect={selectFolder}
 		>
-			Library folder
+			{$t('Library folder')}
 			{#snippet icon({ size, iconClass })}
 				<ChevronDown {size} class={classNames(iconClass)} />
 			{/snippet}
@@ -348,7 +349,7 @@
 					onClickOrSelect={confirmRequest}
 					onEnter={scrollIntoView({ horizontal: 64 })}
 				>
-					Request
+					{$t('Request')}
 				</Button>
 				<Button
 					icon={Archive}
@@ -356,7 +357,7 @@
 					onClickOrSelect={confirmManage}
 					onEnter={scrollIntoView({ horizontal: 64 })}
 				>
-					Set managed
+					{$t('Set managed')}
 				</Button>
 				<Button
 					icon={Cross2}
@@ -364,7 +365,7 @@
 					action={() => setManaged(false)}
 					onEnter={scrollIntoView({ horizontal: 64 })}
 				>
-					Set external
+					{$t('Set external')}
 				</Button>
 				<Button
 					icon={Trash}

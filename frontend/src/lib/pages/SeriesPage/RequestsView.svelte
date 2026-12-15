@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { t } from '$lib/i18n';
 	import QueryStatus from '$lib/components/QueryStatus.svelte';
 	import type { EpisodeRefDto, RequestRuleDto } from '$lib/apis/reiverr/reiverr.openapi';
 	import Container from '$lib/components/Container.svelte';
@@ -283,9 +284,9 @@
 			<QueryStatus
 				class="m-auto"
 				queries={[tmdbSeries, userData, requests]}
-				what="the episodes"
+				what={$t('the episodes')}
 				empty={!!tmdbSeries.data && !seasons.length}
-				emptyText="This series has no episodes yet."
+				emptyText={$t('This series has no episodes yet.')}
 			/>
 		{/if}
 	</Container>

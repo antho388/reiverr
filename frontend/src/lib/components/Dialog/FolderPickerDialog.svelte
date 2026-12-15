@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { t } from '$lib/i18n';
 	import type { DirectoryListingDto } from '$lib/apis/reiverr/reiverr.openapi';
 	import { usePageQuery } from '$lib/queries/page-query';
 	import { serverQueries } from '$lib/queries/server.queries';
@@ -81,7 +82,7 @@
 				{/if}
 			</div>
 		{:else if !error}
-			<p class="text-secondary-400">Loading...</p>
+			<p class="text-secondary-400">{$t('Loading...')}</p>
 		{/if}
 	</div>
 	{#if error}
@@ -171,14 +172,14 @@
 										onclick={(e) => e.stopPropagation()}
 										onClickOrSelect={() => pick(entry.path)}
 									>
-										Select
+										{$t('Select')}
 									</Button>
 								{/if}
 							{/snippet}
 						</ListRow>
 					{/each}
 					{#if !listing.entries.length}
-						<p class="px-6 py-2.5 text-secondary-400">No folders</p>
+						<p class="px-6 py-2.5 text-secondary-400">{$t('No folders')}</p>
 					{/if}
 				</Container>
 			</div>

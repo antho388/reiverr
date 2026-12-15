@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { t } from '$lib/i18n';
 	import type {
 		CatalogDownloadDto,
 		CatalogTitleOnDiskDto
@@ -143,9 +144,9 @@
 	<Container class="flex-1 min-w-0 flex flex-col pt-16 space-y-8 px-32" focusOnMount>
 		<div class="divider-lg pb-4 flex items-end justify-between">
 			<div class="space-y-2">
-				<h1 class="h1">Downloads</h1>
+				<h1 class="h1">{$t('Downloads')}</h1>
 				<p class="body">
-					What is downloading, the titles on disk, and what your requests hold of them.
+					{$t('What is downloading, the titles on disk, and what your requests hold of them.')}
 				</p>
 			</div>
 			{#if usage}
@@ -158,7 +159,7 @@
 				{:else}
 					<div class="flex-shrink-0 ml-8 flex items-baseline space-x-4">
 						<div class="uppercase text-secondary-200 font-semibold tracking-wider text-lg">
-							Storage
+							{$t('Storage')}
 						</div>
 						<div class="font-semibold text-lg text-secondary-100 tabular-nums">
 							{formatSize(usage.heldBytes + usage.pendingBytes)}
@@ -171,7 +172,7 @@
 		<Scrollable class="flex items-end space-x-8" fadeWidth={3}>
 			<div class="flex-shrink-0">
 				<div class="uppercase text-secondary-300 font-semibold tracking-wider text-sm mb-2">
-					Media Type
+					{$t('Media Type')}
 				</div>
 				<Container direction="horizontal" class="flex space-x-4">
 					{#each MEDIA_TYPES as option (option.value)}
@@ -187,7 +188,7 @@
 			</div>
 			<div class="flex-shrink-0">
 				<div class="uppercase text-secondary-300 font-semibold tracking-wider text-sm mb-2">
-					Filter
+					{$t('Filter')}
 				</div>
 				<Container direction="horizontal" class="flex space-x-4">
 					<Pill
@@ -195,13 +196,13 @@
 						onClickOrSelect={() => (requestedOnly = !requestedOnly)}
 						onEnter={scrollIntoView({ horizontal: 64 })}
 					>
-						Requested only
+						{$t('Requested only')}
 					</Pill>
 				</Container>
 			</div>
 			<div class="flex-shrink-0">
 				<div class="uppercase text-secondary-300 font-semibold tracking-wider text-sm mb-2">
-					Sort By
+					{$t('Sort By')}
 				</div>
 				<Container direction="horizontal" class="flex space-x-4">
 					{#each SORTS as option (option.value)}
@@ -230,7 +231,7 @@
 			>
 				<!-- The sections are titled only while something downloads, as the torrents view titles its -->
 				{#if downloadList.length}
-					<div class="text-lg font-semibold text-secondary-400">Downloads</div>
+					<div class="text-lg font-semibold text-secondary-400">{$t('Downloads')}</div>
 				{/if}
 				{#each downloadList as download (download.infoHash)}
 					<ListRow
@@ -261,7 +262,7 @@
 					</ListRow>
 				{/each}
 				{#if downloadList.length && titleList.length}
-					<div class="text-lg font-semibold text-secondary-400 mt-8">On disk</div>
+					<div class="text-lg font-semibold text-secondary-400 mt-8">{$t('On disk')}</div>
 				{/if}
 				{#each titleList as title (`${title.mediaType}-${title.tmdbId}`)}
 					<ListRow onEnter={scrollIntoView({ vertical: 96 })} onClickOrSelect={() => open(title)}>

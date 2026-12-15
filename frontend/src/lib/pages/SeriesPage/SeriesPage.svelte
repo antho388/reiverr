@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { t, translate } from '$lib/i18n';
 	import Container from '$components/Container.svelte';
 	import type { TmdbSeriesFull } from '$lib/apis/reiverr/reiverr.openapi';
 	import Button from '$lib/components/Button/Button.svelte';
@@ -106,11 +107,15 @@
 
 		if (series.status !== 'Ended') {
 			properties.push({
-				label: `Since ${new Date(series.first_air_date || Date.now())?.getFullYear()}`
+				label: translate('Since {year}', {
+					year: new Date(series.first_air_date || Date.now()).getFullYear()
+				})
 			});
 		} else {
 			properties.push({
-				label: `Ended ${new Date(series.last_air_date || Date.now())?.getFullYear()}`
+				label: translate('Ended {year}', {
+					year: new Date(series.last_air_date || Date.now()).getFullYear()
+				})
 			});
 		}
 
@@ -176,7 +181,7 @@
 	/> -->
 	<img
 		src={`${TMDB_BACKDROP_SMALLEST}${$background.backdropUri}`}
-		alt="Background"
+		alt={$t('Background')}
 		loading="lazy"
 		class="absolute opacity-0"
 	/>
@@ -257,14 +262,16 @@
 					onClickOrSelect={() =>
 						componentStack.push({ component: RequestsView, props: { tmdbId: id } })}
 				>
-					Requests
+					{$t('Requests')}
 				</Button>
 
 				{#if !inMyList}
-					<Button action={() => setSeriesInMyList(id, true)} icon={Bookmark}>Add to My List</Button>
+					<Button action={() => setSeriesInMyList(id, true)} icon={Bookmark}>
+						{$t('Add to My List')}
+					</Button>
 				{:else}
 					<Button action={() => setSeriesInMyList(id, false)} icon={Minus}>
-						Remove from My List
+						{$t('Remove from My List')}
 					</Button>
 				{/if}
 
@@ -274,7 +281,7 @@
 						onClickOrSelect={() =>
 							trailerId && background.playYoutubeVideo({ tmdbId: id, videoId: trailerId })}
 					>
-						Play Trailer
+						{$t('Play Trailer')}
 					</Button>
 				{/if}
 
@@ -301,7 +308,7 @@
 						iconPosition="after"
 						onClickOrSelect={() => window.open(`https://www.themoviedb.org/tv/${id}`, '_blank')}
 					>
-						Open in TMDB
+						{$t('Open in TMDB')}
 					</Button>
 				{/if}
 			</Container>
@@ -434,7 +441,7 @@
 		{#if recommendations.data?.length}
 			<Carousel scrollClass="px-32" class="mb-8" onEnter={scrollIntoView({ top: 64 + 32 })}>
 				{#snippet header()}
-					<div>Recommendations</div>
+					<div>{$t('Recommendations')}</div>
 				{/snippet}
 				{#each recommendations.data as recommendation (recommendation.id)}
 					<TmdbCard item={recommendation} onEnter={scrollIntoView({ left: 128 })} />
@@ -446,38 +453,48 @@
 				class="flex-1 bg-secondary-950 pt-16 pb-8 px-32"
 				onEnter={scrollIntoView({ bottom: 0 })}
 			>
-				<h1 class="font-medium tracking-wide text-2xl text-zinc-300 mb-8">More Information</h1>
+				<h1 class="font-medium tracking-wide text-2xl text-zinc-300 mb-8">
+					{$t('More Information')}
+				</h1>
 				<div class="text-zinc-300 font-medium text-lg flex flex-wrap">
 					<div class="flex-1">
 						<div class="mb-8">
-							<h2 class="uppercase text-sm font-semibold text-zinc-500 mb-0.5">Created By</h2>
+							<h2 class="uppercase text-sm font-semibold text-zinc-500 mb-0.5">
+								{$t('Created By')}
+							</h2>
 							{#each series.created_by || [] as creator}
 								<div>{creator.name}</div>
 							{/each}
 						</div>
 						<div class="mb-8">
-							<h2 class="uppercase text-sm font-semibold text-zinc-500 mb-0.5">Network</h2>
+							<h2 class="uppercase text-sm font-semibold text-zinc-500 mb-0.5">{$t('Network')}</h2>
 							<div>{series.networks?.[0]?.name}</div>
 						</div>
 						{#if series.number_of_seasons}
 							<div class="mb-8">
-								<h2 class="uppercase text-sm font-semibold text-zinc-500 mb-0.5">Seasons</h2>
+								<h2 class="uppercase text-sm font-semibold text-zinc-500 mb-0.5">
+									{$t('Seasons')}
+								</h2>
 								<div>{series.number_of_seasons}</div>
 							</div>
 						{/if}
 					</div>
 					<div class="flex-1">
 						<div class="mb-8">
-							<h2 class="uppercase text-sm font-semibold text-zinc-500 mb-0.5">Language</h2>
+							<h2 class="uppercase text-sm font-semibold text-zinc-500 mb-0.5">{$t('Language')}</h2>
 							<div>{series.spoken_languages?.[0]?.name}</div>
 						</div>
 						<div class="mb-8">
-							<h2 class="uppercase text-sm font-semibold text-zinc-500 mb-0.5">Last Air Date</h2>
+							<h2 class="uppercase text-sm font-semibold text-zinc-500 mb-0.5">
+								{$t('Last Air Date')}
+							</h2>
 							<div>{series.last_air_date}</div>
 						</div>
 						{#if series.number_of_episodes}
 							<div class="mb-8">
-								<h2 class="uppercase text-sm font-semibold text-zinc-500 mb-0.5">Episodes</h2>
+								<h2 class="uppercase text-sm font-semibold text-zinc-500 mb-0.5">
+									{$t('Episodes')}
+								</h2>
 								<div>{series.number_of_episodes}</div>
 							</div>
 						{/if}

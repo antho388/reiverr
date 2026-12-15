@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { t } from '$lib/i18n';
 	import Container from '../Container.svelte';
 	import { connectTmdbAccount, requestTmdbToken } from '../../queries/tmdb.queries';
 	import Button from '../Button/Button.svelte';
@@ -57,9 +58,11 @@
 	}
 </script>
 
-<h1 class="h3 mb-2">Connect a TMDB Account</h1>
+<h1 class="h3 mb-2">{$t('Connect a TMDB Account')}</h1>
 <div class="body mb-8">
-	To connect your TMDB account, log in via the link below and then click "Complete Connection".
+	{$t(
+		'To connect your TMDB account, log in via the link below and then click "Complete Connection".'
+	)}
 </div>
 
 {#if loading}
@@ -77,16 +80,16 @@
 
 <Container direction="horizontal" class="flex space-x-4 *:flex-1">
 	{#if connectLink}
-		<Button type="primary-dark" action={completeConnection}>Complete Connection</Button>
+		<Button type="primary-dark" action={completeConnection}>{$t('Complete Connection')}</Button>
 		<Button
 			icon={ExternalLink}
 			iconPosition="after"
 			type="primary-dark"
 			onClickOrSelect={() => window.open(connectLink)}
 		>
-			Open Link
+			{$t('Open Link')}
 		</Button>
 	{:else if !loading}
-		<Button type="primary-dark" icon={Reload} action={generateLink}>Try Again</Button>
+		<Button type="primary-dark" icon={Reload} action={generateLink}>{$t('Try Again')}</Button>
 	{/if}
 </Container>

@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { t } from '$lib/i18n';
 	import Container from '$components/Container.svelte';
 	import { useTabs } from '../../components/Tab/Tab';
 	import Tab from '../../components/Tab/Tab.svelte';
@@ -18,8 +19,8 @@
 	<Container class="flex flex-col pt-16 h-screen space-y-8 px-32">
 		<div class="divider-lg pb-4 flex items-end justify-between">
 			<div class="space-y-2">
-				<h1 class="h1">Server</h1>
-				<p class="body">Manage the server and its files.</p>
+				<h1 class="h1">{$t('Server')}</h1>
+				<p class="body">{$t('Manage the server and its files.')}</p>
 			</div>
 			<Container
 				direction="horizontal"
@@ -28,8 +29,12 @@
 					selectable.setFocusIndex($tab);
 				}}
 			>
-				<TabItem selected={$tab === Tabs.Files} onSelect={() => tab.set(Tabs.Files)}>Files</TabItem>
-				<TabItem selected={$tab === Tabs.Logs} onSelect={() => tab.set(Tabs.Logs)}>Logs</TabItem>
+				<TabItem selected={$tab === Tabs.Files} onSelect={() => tab.set(Tabs.Files)}>
+					{$t('Files')}
+				</TabItem>
+				<TabItem selected={$tab === Tabs.Logs} onSelect={() => tab.set(Tabs.Logs)}>
+					{$t('Logs')}
+				</TabItem>
 			</Container>
 		</div>
 		<div class="flex-1 flex flex-col h-full w-full">

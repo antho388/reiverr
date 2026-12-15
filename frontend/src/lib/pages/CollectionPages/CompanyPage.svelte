@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { t } from '$lib/i18n';
 	import { companies } from '$lib/components/Collection/collections';
 	import { loadMore, usePageInfiniteQuery } from '$lib/queries/page-query';
 	import { tmdbQueries } from '$lib/queries/tmdb.queries';
@@ -22,7 +23,7 @@
 	loading={items.isLoading}
 	query={items}
 	title={companyName}
-	subtitle="Production Company"
+	subtitle={$t('Production Company')}
 >
 	{#snippet footer()}
 		<div class="-translate-y-80" {@attach loadMore(items)}></div>

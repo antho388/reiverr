@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { locale } from '$lib/i18n';
 	import classNames from 'classnames';
 	import {
 		ChatBubble,
@@ -204,7 +205,7 @@
 					<div>
 						Ends at {new Date(
 							clockTime + (($duration ?? 0) - ($currentTime ?? 0)) * 1000
-						).toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' })}
+						).toLocaleTimeString($locale, { hour: '2-digit', minute: '2-digit' })}
 					</div>
 				</div>
 				<!-- svelte-ignore a11y_click_events_have_key_events -->

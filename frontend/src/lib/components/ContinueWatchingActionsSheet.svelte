@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { t } from '$lib/i18n';
 	import Button from '$lib/components/Button/Button.svelte';
 	import Container from '$lib/components/Container.svelte';
 	import { Sheet } from '$lib/components/Sheet';
@@ -24,12 +25,12 @@
 </script>
 
 <Sheet size="lg" onClose={() => componentStack.close()}>
-	<div class="text-secondary-400 font-medium text-lg">Continue Watching</div>
+	<div class="text-secondary-400 font-medium text-lg">{$t('Continue Watching')}</div>
 	<h1 class="h3 mb-8">{title}</h1>
 
 	<Container class="flex flex-col space-y-4">
 		<Button icon={Minus} type="primary-dark" action={remove} focusOnMount>
-			Remove from Continue Watching
+			{$t('Remove from Continue Watching')}
 		</Button>
 	</Container>
 </Sheet>

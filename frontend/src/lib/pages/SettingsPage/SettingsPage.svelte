@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { t } from '$lib/i18n';
 	import Container from '$components/Container.svelte';
 	import TabContainer from '$lib/components/Tab/TabContainer.svelte';
 	import { clearMetadataCache } from '$lib/queries/metadata.queries';
@@ -22,6 +23,7 @@
 	import Downloads from './Downloads.SettingsPage.svelte';
 	import Vpn from './Vpn.SettingsPage.svelte';
 	import Releases from './Releases.SettingsPage.svelte';
+	import Language from './Language.SettingsPage.svelte';
 	import Library from './Library.SettingsPage.svelte';
 	interface Props {
 		class?: string;
@@ -66,8 +68,8 @@
 
 <Container class="flex flex-col pt-16 h-screen space-y-16 px-32" direction="horizontal">
 	<div class="divider-lg pb-4 space-y-2">
-		<h1 class="h1">Settings</h1>
-		<p class="body">Manage your settings and integrations.</p>
+		<h1 class="h1">{$t('Settings')}</h1>
+		<p class="body">{$t('Manage your settings and integrations.')}</p>
 	</div>
 	<div class="flex-1 flex mx-auto h-full w-full max-w-7xl items-start space-x-16">
 		<Container direction="vertical" class="space-y-4 h3 w-52 lg:w-72 flex flex-col *:flex-1">
@@ -85,7 +87,7 @@
 							className
 						)}
 					>
-						Account
+						{$t('Account')}
 					</span>
 				{/snippet}
 			</TabSelect>
@@ -103,7 +105,7 @@
 							className
 						)}
 					>
-						Device
+						{$t('Device')}
 					</span>
 				{/snippet}
 			</TabSelect>
@@ -122,7 +124,7 @@
 								className
 							)}
 						>
-							Server
+							{$t('Server')}
 						</span>
 					{/snippet}
 				</TabSelect>
@@ -132,7 +134,7 @@
 		<TabContainer absolute>
 			<Tab {...tab.props} tab={Tabs.Account} class="space-y-16 pb-16">
 				<Container class="max-w-sm" onEnter={scrollIntoView({ top: 9999 })}>
-					<h1 class="h3 mb-8">My Profile</h1>
+					<h1 class="h3 mb-8">{$t('My Profile')}</h1>
 					<SelectField
 						class="mb-4"
 						value={$user?.name || ''}
@@ -144,18 +146,18 @@
 								});
 						}}
 					>
-						Logged in as
+						{$t('Logged in as')}
 						{#snippet icon({ size, iconClass })}
 							<Pencil2 {size} class={classNames(iconClass)} />
 						{/snippet}
 					</SelectField>
 					<Container direction="horizontal" class="flex space-x-4">
-						<Button icon={Exit} onClickOrSelect={handleLogOut}>Log Out</Button>
+						<Button icon={Exit} onClickOrSelect={handleLogOut}>{$t('Log Out')}</Button>
 					</Container>
 				</Container>
 
 				<Container class="max-w-sm" onEnter={scrollIntoView({ vertical: 64 })}>
-					<h1 class="h3 mb-8">Tmdb Account</h1>
+					<h1 class="h3 mb-8">{$t('Tmdb Account')}</h1>
 					<TmdbIntegration>
 						{#snippet children({ connected })}
 							{#if !connected}
@@ -165,7 +167,7 @@
 										iconPosition="after"
 										onClickOrSelect={() => createModal(TmdbIntegrationConnectDialog, {})}
 									>
-										Connect
+										{$t('Connect')}
 									</Button>
 								</div>
 							{/if}
@@ -173,16 +175,20 @@
 					</TmdbIntegration>
 				</Container>
 
+				<Language />
+
 				<Releases />
 			</Tab>
 
 			<Tab {...tab.props} tab={Tabs.Device} class="space-y-16 pb-16">
 				<Container onEnter={scrollIntoView({ top: 9999 })}>
-					<p class="body mb-8">These options are saved on this device and only apply to it.</p>
+					<p class="body mb-8">
+						{$t('These options are saved on this device and only apply to it.')}
+					</p>
 					<div
 						class="flex items-center justify-between text-lg font-medium text-secondary-100 py-2"
 					>
-						<label class="mr-2">Animate scrolling</label>
+						<label class="mr-2">{$t('Animate scrolling')}</label>
 						<Toggle
 							checked={$localSettings.animateScrolling}
 							onChange={(e) => localSettings.update((p) => ({ ...p, animateScrolling: e }))}
@@ -191,7 +197,7 @@
 					<div
 						class="flex items-center justify-between text-lg font-medium text-secondary-100 py-2"
 					>
-						<label class="mr-2">Use CSS Transitions</label>
+						<label class="mr-2">{$t('Use CSS Transitions')}</label>
 						<Toggle
 							checked={$localSettings.useCssTransitions}
 							onChange={(e) => localSettings.update((p) => ({ ...p, useCssTransitions: e }))}
@@ -200,7 +206,7 @@
 					<div
 						class="flex items-center justify-between text-lg font-medium text-secondary-100 py-2"
 					>
-						<label class="mr-2">Check for Updates</label>
+						<label class="mr-2">{$t('Check for Updates')}</label>
 						<Toggle
 							checked={$localSettings.checkForUpdates}
 							onChange={(e) => localSettings.update((p) => ({ ...p, checkForUpdates: e }))}
@@ -209,7 +215,7 @@
 					<div
 						class="flex items-center justify-between text-lg font-medium text-secondary-100 py-2"
 					>
-						<label class="mr-2">Enable Trailers</label>
+						<label class="mr-2">{$t('Enable Trailers')}</label>
 						<Toggle
 							checked={$localSettings.enableTrailers}
 							onChange={(e) => localSettings.update((p) => ({ ...p, enableTrailers: e }))}
@@ -218,7 +224,7 @@
 					<div
 						class="flex items-center justify-between text-lg font-medium text-secondary-100 py-2"
 					>
-						<label class="mr-2">Autoplay Trailers</label>
+						<label class="mr-2">{$t('Autoplay Trailers')}</label>
 						<Toggle
 							checked={$localSettings.autoplayTrailers}
 							onChange={(e) => localSettings.update((p) => ({ ...p, autoplayTrailers: e }))}
@@ -227,7 +233,7 @@
 				</Container>
 
 				<div>
-					<h1 class="h3 mb-8">About</h1>
+					<h1 class="h3 mb-8">{$t('About')}</h1>
 					<div>
 						Version: {REIVERR_VERSION}
 					</div>
@@ -252,7 +258,7 @@
 							onEnter={scrollIntoView({ vertical: 128 })}
 							class="hover:bg-red-500"
 						>
-							Log Out
+							{$t('Log Out')}
 						</Button>
 					</div>
 				</div>
@@ -269,9 +275,9 @@
 					<Library />
 
 					<div>
-						<h1 class="h3 mb-8">Metadata</h1>
+						<h1 class="h3 mb-8">{$t('Metadata')}</h1>
 						<Button action={clearMetadataCache} onEnter={scrollIntoView({ vertical: 128 })}>
-							Clear TMDB Cache
+							{$t('Clear TMDB Cache')}
 						</Button>
 					</div>
 				</Tab>

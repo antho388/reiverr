@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { t } from '$lib/i18n';
 	import Container from '$components/Container.svelte';
 	import type { IndexerDto } from '$lib/apis/reiverr/reiverr.openapi';
 	import { updateIndexers } from '$lib/queries/indexers.queries';
@@ -43,26 +44,26 @@
 
 <Dialog>
 	<h1 class="h3">{indexer ? 'Edit Indexer' : 'Add Indexer'}</h1>
-	<p class="body mb-4">A Torznab feed from Jackett or Prowlarr</p>
+	<p class="body mb-4">{$t('A Torznab feed from Jackett or Prowlarr')}</p>
 	<Container class="flex flex-col space-y-4 mb-8">
 		<TextField
 			variant="primary-dark"
 			value={name}
 			onChange={(e) => (name = e)}
-			placeholder="Jackett"
+			placeholder={$t('Jackett')}
 		>
-			Name
+			{$t('Name')}
 		</TextField>
 		<TextField
 			variant="primary-dark"
 			value={url}
 			onChange={(e) => (url = e)}
-			placeholder="http://127.0.0.1:9117/api/v2.0/indexers/all/results/torznab/"
+			placeholder={$t('http://127.0.0.1:9117/api/v2.0/indexers/all/results/torznab/')}
 		>
-			Torznab URL
+			{$t('Torznab URL')}
 		</TextField>
 		<TextField variant="primary-dark" type="password" value={apiKey} onChange={(e) => (apiKey = e)}>
-			API Key
+			{$t('API Key')}
 		</TextField>
 		{#if error}
 			<p class="error">{error}</p>
@@ -71,10 +72,12 @@
 
 	<Container direction="horizontal" class="flex space-x-4">
 		{#if indexer}
-			<Button type="primary-dark" confirmDanger action={handleRemove} icon={Trash}>Remove</Button>
+			<Button type="primary-dark" confirmDanger action={handleRemove} icon={Trash}>
+				{$t('Remove')}
+			</Button>
 		{/if}
 		<Button defaultFocus type="primary-dark" class="flex-1" action={handleSave} icon={Pencil1}>
-			Save
+			{$t('Save')}
 		</Button>
 	</Container>
 </Dialog>

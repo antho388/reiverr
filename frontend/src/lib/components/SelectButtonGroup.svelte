@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { t } from '$lib/i18n';
 	import type { ContainerProps } from '$lib/components/Container.type';
 
 	import Container from './Container.svelte';
@@ -67,7 +68,7 @@
 						'rounded-b-xl': last
 					})}
 				>
-					<span class="font-medium">{option.label}</span>
+					<span class="font-medium">{$t(option.label)}</span>
 					{#if selected === option.value}
 						<Check size={24} />
 					{/if}

@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { t } from '$lib/i18n';
 	import QueryStatus from '$lib/components/QueryStatus.svelte';
 	import Container from '$components/Container.svelte';
 	import { usePageQuery } from '$lib/queries/page-query';
@@ -15,7 +16,7 @@
 </script>
 
 <Container>
-	<h1 class="h3 mb-8">Server Accounts</h1>
+	<h1 class="h3 mb-8">{$t('Server Accounts')}</h1>
 	{#if accounts.data}
 		{@const accountList = accounts.data}
 		<Container class="grid grid-cols-2 gap-4" direction="grid" gridCols={2}>
@@ -45,13 +46,13 @@
 					});
 				}}
 			>
-				Create
+				{$t('Create')}
 				{#snippet icon({ size, iconClass })}
 					<Plus {size} class={classNames(iconClass)} />
 				{/snippet}
 			</SelectField>
 		</Container>
 	{:else}
-		<QueryStatus queries={[accounts]} what="the accounts" />
+		<QueryStatus queries={[accounts]} what={$t('the accounts')} />
 	{/if}
 </Container>

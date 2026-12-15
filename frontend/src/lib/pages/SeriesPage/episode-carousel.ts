@@ -1,3 +1,5 @@
+import { get } from 'svelte/store';
+import { locale } from '$lib/i18n';
 import type { SeriesUserDataDto, TmdbSeriesFull } from '$lib/apis/reiverr/reiverr.openapi';
 import type { TitleInfoProperty } from '$lib/components/HeroShowcase/HeroTitleInfo';
 import { scrollElementIntoView } from '$lib/scroll-into-view';
@@ -65,7 +67,7 @@ export function useEpisodeCarousel(
 
 		if (episode.air_date) {
 			const date = new Date(episode.air_date);
-			const dateFormatted = date.toLocaleDateString('en-US', {
+			const dateFormatted = date.toLocaleDateString(get(locale), {
 				month: 'long',
 				day: 'numeric',
 				year: 'numeric'
