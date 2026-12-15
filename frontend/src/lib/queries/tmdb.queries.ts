@@ -1,6 +1,7 @@
 import { tmdbApi as legacyTmdbApi, type TmdbPersonFull } from '$lib/apis/tmdb/tmdb-api';
 import { tmdbApi, tmdbApi4, user } from '$lib/stores/user.store';
 import { queryOptions } from '@tanstack/svelte-query';
+import { get } from 'svelte/store';
 import { invalidate, pagedQueryOptions, type MediaType } from './query-client';
 
 /** The backend's proxy caches TMDB for a day */
@@ -63,12 +64,23 @@ export const tmdbQueries = {
 			queryFn: () => tmdbApi.getDigitalMovieReleases(),
 			staleTime: HOUR
 		}),
-	/** The TMDB account the user connected, if any */
-	accountDetails: () =>
+	/**
+	 * The username of the TMDB account the user connected. An account connected
+	 * before the username was kept has it read from TMDB once, and saved.
+	 */
+	accountUsername: () =>
 		queryOptions({
 			queryKey: tmdbKeys.accountDetails(),
-			queryFn: async () => (await legacyTmdbApi.getAccountDetails()) ?? null,
-			staleTime: HOUR
+			queryFn: async () => {
+				const account = get(user)?.settings.tmdb;
+				if (!account?.userId) return null;
+				if (account.username) return account.username;
+
+				const username = (await legacyTmdbApi.getAccountUsername(account.sessionId)) ?? null;
+				if (username) await saveTmdbAccount({ ...account, username });
+				return username;
+			},
+			staleTime: Infinity
 		}),
 	/** Recommendations for the account, by genre; empty without an account */
 	recommendedSeries: () =>
@@ -167,16 +179,36 @@ export const tmdbQueries = {
 /** The first step of connecting a TMDB account: a token for the user to approve on TMDB */
 export const requestTmdbToken = () => legacyTmdbApi.getConnectAccountLink();
 
-/** The second step, once the user approved the token */
-export const requestTmdbAccessToken = (requestToken: string) =>
-	legacyTmdbApi.getAccountAccessToken(requestToken);
+type TmdbAccount = { userId: string; sessionId: string; username?: string };
 
-/** Saves the account to the user, or removes it with empty ids */
-export async function setTmdbAccount(account: { userId: string; sessionId: string }) {
+async function saveTmdbAccount(account: TmdbAccount) {
 	const error = await user.updateUser((current) => ({
 		...current,
 		settings: { ...current.settings, tmdb: account }
 	}));
 	if (error) throw error;
+}
+
+/** Saves the account to the user, or removes it with empty ids */
+export async function setTmdbAccount(account: TmdbAccount) {
+	await saveTmdbAccount(account);
 	await invalidate(tmdbKeys.account());
+}
+
+/**
+ * The last step of connecting: the access token of the approved request
+ * token, saved with the username of the account. The username is only for
+ * display, so an account whose username cannot be read is connected without.
+ */
+export async function connectTmdbAccount(requestToken: string) {
+	const response = await legacyTmdbApi.getAccountAccessToken(requestToken);
+	const { access_token, account_id } = response ?? {};
+	if (!access_token || !account_id) {
+		throw new Error(
+			'TMDB did not grant access. Approve the request on TMDB first, then try again.'
+		);
+	}
+
+	const username = await legacyTmdbApi.getAccountUsername(access_token).catch(() => undefined);
+	await setTmdbAccount({ userId: account_id, sessionId: access_token, username });
 }

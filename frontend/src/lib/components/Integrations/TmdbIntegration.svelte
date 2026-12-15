@@ -14,8 +14,7 @@
 	let { children }: Props = $props();
 
 	let userId = $derived($user?.settings.tmdb.userId);
-	const account = usePageQuery(() => ({ ...tmdbQueries.accountDetails(), enabled: !!userId }));
-	let tmdbAccount = $derived(userId ? account.data : undefined);
+	const username = usePageQuery(() => ({ ...tmdbQueries.accountUsername(), enabled: !!userId }));
 
 	const handleDisconnectTmdb = () =>
 		setTmdbAccount({ userId: '', sessionId: '' }).catch((e) =>
@@ -26,14 +25,14 @@
 		);
 </script>
 
-{#if !account.isLoading}
-	{#if tmdbAccount}
-		<SelectField value={tmdbAccount.username || ''} action={handleDisconnectTmdb}>
+{#if !username.isLoading}
+	{#if userId}
+		<SelectField value={username.data || 'TMDB account'} action={handleDisconnectTmdb}>
 			Connected to
 			{#snippet icon({ size, iconClass })}
 				<Trash {size} class={classNames(iconClass, '')} />
 			{/snippet}
 		</SelectField>
 	{/if}
-	{@render children?.({ connected: !!tmdbAccount })}
+	{@render children?.({ connected: !!userId })}
 {/if}

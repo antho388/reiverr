@@ -37,32 +37,38 @@ export class TmdbController {
     @Res() res: Response,
     @GetAuthUser() user: User,
   ) {
-    const uri = params.path.join('/') + '?' + req.url.split('?')[1];
+    const query = req.url.split('?')[1];
+    const path = params.path.join('/');
+    const uri = query ? `${path}?${query}` : path;
     const cached = await this.cacheManager.get(uri).catch((e) => {
       this.logger.error('Error getting cache', e);
       return null;
     });
 
     if (cached && req.method === 'GET') {
-      // console.log('returning cached response', uri);
       res.json(cached);
       return cached;
     }
 
-    // 3/tv/87739?append_to_response=videos%2Caggregate_credits%2Cexternal_ids%2Cimages&include_image_language=en%2Cen%2Cnull
-    const first = uri.split('?')?.[0];
-    if (req.method === 'GET' && first.match(/3\/tv\/\d+$/)) {
-      const tmdbId = first.split('/').pop();
-      this.logger.debug(`Getting series from cache: ${tmdbId}`);
-      const metadata = await this.metadataService.getSeriesByTmdbId(tmdbId);
-      res.json(metadata.tmdbSeries);
-      return metadata;
-    } else if (req.method === 'GET' && first.match(/3\/movie\/\d+$/)) {
-      const tmdbId = first.split('/').pop();
-      this.logger.debug(`Getting movie from cache: ${tmdbId}`);
-      const metadata = await this.metadataService.getMovieByTmdbId(tmdbId);
-      res.json(metadata.tmdbMovie);
-      return metadata;
+    // The cached documents are TMDB's default language, English: a request in
+    // another language goes to TMDB, so that titles and overviews are translated
+    const language = new URLSearchParams(query ?? '').get('language');
+    const inCachedLanguage = !language || language.startsWith('en');
+    const seriesId = path.match(/^3\/tv\/(\d+)$/)?.[1];
+    const movieId = path.match(/^3\/movie\/(\d+)$/)?.[1];
+    if (req.method === 'GET' && inCachedLanguage && (seriesId || movieId)) {
+      const document = seriesId
+        ? (await this.metadataService.getSeriesByTmdbId(seriesId))?.tmdbSeries
+        : (await this.metadataService.getMovieByTmdbId(movieId!))?.tmdbMovie;
+      if (!document) {
+        res.status(404).json({
+          status_code: 34,
+          status_message: 'The resource you requested could not be found.',
+        });
+        return;
+      }
+      res.json(document);
+      return document;
     }
 
     this.logger.debug(`TMDB proxy cache miss: ${req.method} ${uri}`);
@@ -72,15 +78,21 @@ export class TmdbController {
       headers: {
         Authorization: `Bearer ${TMDB_API_KEY}`,
       },
+      data: req.method === 'GET' ? undefined : req.body,
     }).catch((e: AxiosError) => {
       this.logger.error(`TMDB Proxy error: ${e.status}, ${e.message}`);
-      throw e;
+      return e.response;
     });
 
-    const json = await proxyRes.data;
+    // TMDB's own answer and status reach the client, a 404 as a 404
+    if (!proxyRes) {
+      res.status(502).json({ status_message: 'TMDB cannot be reached' });
+      return;
+    }
+    const json = proxyRes.data;
     res.status(proxyRes.status);
     res.json(json);
-    if (req.method === 'GET')
+    if (req.method === 'GET' && proxyRes.status < 400)
       await this.cacheManager.set(uri, json, TMDB_CACHE_TTL);
   }
 }

@@ -850,31 +850,38 @@ export class TmdbApi implements Api<paths> {
 			})
 			.then((res) => res.data);
 
-	getAccountDetails = (): Promise<TmdbAccountDetails | undefined> | undefined => {
-		const userId = this.getUserId();
-		if (!userId) return undefined;
+	/**
+	 * The username of the account of a v4 access token. TMDB serves account
+	 * details on v3 only, so the token is turned into a v3 session for the
+	 * one read, and the session is closed after it.
+	 */
+	getAccountUsername = async (accessToken: string): Promise<string | undefined> => {
+		const session = await TmdbApiOpen.POST('/3/authentication/session/convert/4', {
+			// @ts-ignore The generated schema has no body for this route
+			body: { access_token: accessToken }
+		}).then((res) => res.data as { success?: boolean; session_id?: string } | undefined);
+		const sessionId = session?.session_id;
+		if (!session?.success || !sessionId) {
+			throw new Error('TMDB did not open a session for the account');
+		}
 
-		return (
-			this.getClient4l()
-				// The generated v4 schema has no account details route
-				// @ts-ignore
-				?.GET('/4/account/{account_object_id}', {
-					params: {
-						path: {
-							account_object_id: userId
-						}
-					}
-				})
-				.then((res) => res.data as TmdbAccountDetails | undefined)
-		);
+		const headers = { Authorization: `Bearer ${TMDB_API_KEY}`, 'Content-Type': 'application/json' };
+		try {
+			const response = await fetch(
+				`https://api.themoviedb.org/3/account?session_id=${encodeURIComponent(sessionId)}`,
+				{ headers }
+			);
+			if (!response.ok) throw new Error(`TMDB answered ${response.status}`);
+			const account: { username?: string; name?: string } = await response.json();
+			return account.username || account.name || undefined;
+		} finally {
+			void fetch('https://api.themoviedb.org/3/authentication/session', {
+				method: 'DELETE',
+				headers,
+				body: JSON.stringify({ session_id: sessionId })
+			}).catch(() => undefined);
+		}
 	};
-}
-
-/** What the TMDB account route answers, of what the app reads */
-export interface TmdbAccountDetails {
-	id?: string;
-	username?: string;
-	name?: string;
 }
 
 /** @deprecated */

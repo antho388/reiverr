@@ -9,6 +9,12 @@ export class TmdbSettings {
 
   @ApiProperty({ required: true })
   userId: string;
+
+  @ApiProperty({
+    required: false,
+    description: 'The username of the TMDB account, read when it was connected',
+  })
+  username?: string;
 }
 
 /** @deprecated Use UserSettings from user-settings.service.ts instead */

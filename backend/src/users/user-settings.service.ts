@@ -4,6 +4,7 @@ import { SettingsService } from '../settings/settings.service.js';
 export class TmdbSettings {
   sessionId: string;
   userId: string;
+  username?: string;
 }
 
 export class UserSettings {

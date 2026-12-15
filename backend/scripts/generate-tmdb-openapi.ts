@@ -4,7 +4,7 @@ import * as path from 'path';
 generateApi({
   fileName: 'tmdb.v3.openapi.ts',
   url: 'https://developer.themoviedb.org/openapi/64542913e1f86100738e227f', // https://developer.themoviedb.org/openapi
-  output: path.join(import.meta.dirname, '..', 'src', 'tmdb'),
+  output: path.join(import.meta.dirname, '..', 'src', 'metadata', 'tmdb'),
   // generateClient: true,
   // generateRouteTypes: false,
   // sortTypes: true,

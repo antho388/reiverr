@@ -13,6 +13,8 @@
 export interface TmdbSettings {
   sessionId: string;
   userId: string;
+  /** The username of the TMDB account, read when it was connected */
+  username?: string;
 }
 
 export interface UserSettingsDto {

@@ -1,13 +1,9 @@
 <script lang="ts">
 	import Container from '../Container.svelte';
-	import {
-		requestTmdbAccessToken,
-		requestTmdbToken,
-		setTmdbAccount
-	} from '../../queries/tmdb.queries';
+	import { connectTmdbAccount, requestTmdbToken } from '../../queries/tmdb.queries';
 	import Button from '../Button/Button.svelte';
-	import { onMount } from 'svelte';
-	import { ExternalLink } from 'radix-icons-svelte';
+	import { ExternalLink, Reload } from 'radix-icons-svelte';
+	import Spinner from '../Utils/Spinner.svelte';
 
 	interface Props {
 		onConnected?: () => void;
@@ -15,37 +11,49 @@
 
 	let { onConnected }: Props = $props();
 
-	let tmdbConnectRequestToken: string | undefined = undefined;
-	let tmdbConnectLink: string | undefined = $state(undefined);
-	let tmdbConnectQrCode: string | undefined = $state(undefined);
-	let tmdbError: string = $state('');
+	let requestToken: string | undefined = $state(undefined);
+	let connectLink: string | undefined = $derived(
+		requestToken
+			? `https://www.themoviedb.org/auth/access?request_token=${requestToken}`
+			: undefined
+	);
+	let qrCode: string | undefined = $derived(
+		connectLink
+			? `https://api.qrserver.com/v1/create-qr-code/?size=150x150&data=${encodeURIComponent(connectLink)}`
+			: undefined
+	);
+	let loading = $state(true);
+	let error: string = $state('');
 
-	handleGenerateTMDBLink();
+	const errorMessage = (e: unknown) =>
+		(e as { message?: string })?.message || 'TMDB cannot be reached. Check the connection.';
 
-	async function handleGenerateTMDBLink() {
-		return requestTmdbToken().then((res) => {
-			if (res?.status_code !== 1) return; // TODO add notification
-			const link = `https://www.themoviedb.org/auth/access?request_token=${res?.request_token}`;
-			const qrCode = `https://api.qrserver.com/v1/create-qr-code/?size=150x150&data=${link}`;
-			tmdbConnectRequestToken = res?.request_token;
-			tmdbConnectLink = link;
-			tmdbConnectQrCode = qrCode;
-		});
+	generateLink();
+
+	async function generateLink() {
+		loading = true;
+		error = '';
+		requestToken = undefined;
+		try {
+			const response = await requestTmdbToken();
+			if (!response?.request_token) throw new Error('TMDB did not give a link to connect with.');
+			requestToken = response.request_token;
+		} catch (e) {
+			error = errorMessage(e);
+		} finally {
+			loading = false;
+		}
 	}
 
-	async function completeTMDBConnect() {
-		if (!tmdbConnectRequestToken) return;
-		return requestTmdbAccessToken(tmdbConnectRequestToken).then(async (res) => {
-			const { status_code, access_token, account_id } = res || {};
-			if (status_code !== 1 || !access_token || !account_id) {
-				tmdbError = 'Failed to connect account. Did you approve the request?';
-				return; // TODO add notification
-			}
-
-			await setTmdbAccount({ userId: account_id, sessionId: access_token });
-
+	async function completeConnection() {
+		if (!requestToken) return;
+		error = '';
+		try {
+			await connectTmdbAccount(requestToken);
 			onConnected?.();
-		});
+		} catch (e) {
+			error = errorMessage(e);
+		}
 	}
 </script>
 
@@ -54,29 +62,31 @@
 	To connect your TMDB account, log in via the link below and then click "Complete Connection".
 </div>
 
-{#if tmdbConnectQrCode}
+{#if loading}
+	<div class="flex justify-center mb-8"><Spinner /></div>
+{:else if qrCode}
 	<div
 		class="w-[150px] h-[150px] bg-contain bg-center mb-8 mx-auto"
-		style={`background-image: url(${tmdbConnectQrCode})`}
+		style={`background-image: url(${qrCode})`}
 	></div>
 {/if}
 
-{#if tmdbError}
-	<div class="text-red-500 mb-4">{tmdbError}</div>
+{#if error}
+	<div class="text-red-500 mb-4">{error}</div>
 {/if}
 
 <Container direction="horizontal" class="flex space-x-4 *:flex-1">
-	<!--{#if !tmdbConnectRequestToken}-->
-	<!--	<Button type="primary-dark" action={handleGenerateTMDBLink}>Generate Link</Button>-->
-	{#if tmdbConnectLink}
-		<Button type="primary-dark" action={completeTMDBConnect}>Complete Connection</Button>
+	{#if connectLink}
+		<Button type="primary-dark" action={completeConnection}>Complete Connection</Button>
 		<Button
 			icon={ExternalLink}
 			iconPosition="after"
 			type="primary-dark"
-			onClickOrSelect={() => window.open(tmdbConnectLink)}
+			onClickOrSelect={() => window.open(connectLink)}
 		>
 			Open Link
 		</Button>
+	{:else if !loading}
+		<Button type="primary-dark" icon={Reload} action={generateLink}>Try Again</Button>
 	{/if}
 </Container>
