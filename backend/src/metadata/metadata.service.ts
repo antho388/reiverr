@@ -287,16 +287,16 @@ export class MetadataService {
     return items;
   }
 
+  /** An episode of a series, from the document of the series, fetched when it is missing or stale */
   async getEpisodeByTmdbId(options: {
     tmdbId: string;
     season: number;
     episode: number;
   }): Promise<EpisodeMetadata | undefined> {
-    const tmdbEpisode = await this.tmdbService.getFullEpisode(options);
+    const series = await this.getSeriesByTmdbId(options.tmdbId);
+    if (!series) return undefined;
 
-    return {
-      tmdbEpisode,
-    };
+    return EpisodeMetadata.find(series, options.season, options.episode);
   }
 }
 

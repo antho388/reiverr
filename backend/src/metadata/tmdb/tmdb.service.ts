@@ -1,11 +1,6 @@
 import { Inject, Injectable } from '@nestjs/common';
 import { MediaType } from '../../common/common.dto.js';
-import {
-  TmdbEpisodeFull,
-  TmdbMovieFull,
-  TmdbSeasonFull,
-  TmdbSeriesFull,
-} from './tmdb.dto.js';
+import { TmdbMovieFull, TmdbSeasonFull, TmdbSeriesFull } from './tmdb.dto.js';
 import { TMDB_API, type TmdbApi } from './tmdb.providers.js';
 import { TvSeasonDetailsDto } from './tmdb.v3.generated.dto.js';
 
@@ -58,23 +53,6 @@ export class TmdbService {
         append_to_response: 'aggregate_credits',
       })
       .then((r) => r.data as TmdbSeasonFull);
-  }
-
-  async getFullEpisode(options: {
-    tmdbId: string;
-    season: number;
-    episode: number;
-  }) {
-    return this.tmdbApi.v3
-      .tvEpisodeDetails(
-        Number(options.tmdbId),
-        options.season,
-        options.episode,
-        // {
-        //   append_to_response: 'videos,credits,external_ids,images',
-        // },
-      )
-      .then((r) => r.data as TmdbEpisodeFull);
   }
 
   /** The titles TMDB finds for a name, of the first year when it is known */

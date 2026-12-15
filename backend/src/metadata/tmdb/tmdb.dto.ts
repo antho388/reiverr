@@ -46,10 +46,6 @@ export type TmdbSeries = Awaited<
   ReturnType<TmdbApi['v3']['tvSeriesDetails']>
 >['data'];
 
-export type TmdbEpisode = Awaited<
-  ReturnType<TmdbApi['v3']['tvEpisodeDetails']>
->['data'];
-
 // export type TmdbMovieFull = TmdbMovie & {
 //   videos: MovieVideos; // Proxy or to not proxy
 //   credits: MovieCredits;
@@ -107,8 +103,6 @@ export class TmdbSeriesFull extends TvSeriesDetailsDto {
   @ApiProperty({ required: false, type: [TmdbSeasonFull] })
   declare seasons?: TmdbSeasonFull[];
 }
-
-export type TmdbEpisodeFull = TmdbEpisode;
 
 // class Season {
 //   @ApiProperty({ required: false })

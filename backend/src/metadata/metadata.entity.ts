@@ -2,11 +2,8 @@ import { Entity, PrimaryKey, Property } from '@mikro-orm/decorators/legacy';
 import { ApiProperty, ApiSchema } from '@nestjs/swagger';
 import { randomUUID } from 'node:crypto';
 import { TMDB_CACHE_TTL } from '../consts.js';
-import {
-  type TmdbEpisodeFull,
-  TmdbMovieFull,
-  TmdbSeriesFull,
-} from './tmdb/tmdb.dto.js';
+import { TmdbMovieFull, TmdbSeriesFull } from './tmdb/tmdb.dto.js';
+import { SeasonEpisodeDto } from './tmdb/tmdb.v3.generated.dto.js';
 
 @Entity()
 @ApiSchema({ name: 'MovieMetadataDto' })
@@ -188,9 +185,62 @@ export class SeriesMetadata {
 }
 
 /**
- * TODO
+ * An episode of a series, read off the season it is in, in the cached
+ * document of the series: no request to TMDB of its own
  */
 export class EpisodeMetadata {
-  @ApiProperty({ required: false, type: 'string' })
-  tmdbEpisode: TmdbEpisodeFull;
+  @ApiProperty({ description: 'The TMDB id of the series' })
+  seriesTmdbId: string;
+
+  @ApiProperty()
+  seasonNumber: number;
+
+  @ApiProperty()
+  episodeNumber: number;
+
+  @ApiProperty({ required: false })
+  name?: string;
+
+  @ApiProperty({ required: false })
+  overview?: string;
+
+  @ApiProperty({ required: false, description: 'As TMDB gives it, YYYY-MM-DD' })
+  airDate?: string;
+
+  @ApiProperty({ required: false, description: 'Minutes' })
+  runtime?: number;
+
+  @ApiProperty({ required: false })
+  stillPath?: string;
+
+  @ApiProperty({ required: false })
+  voteAverage?: number;
+
+  @ApiProperty({ type: SeasonEpisodeDto })
+  tmdbEpisode: SeasonEpisodeDto;
+
+  /** The episode of a series document, or undefined when it has none of that number */
+  static find(
+    series: SeriesMetadata,
+    seasonNumber: number,
+    episodeNumber: number,
+  ): EpisodeMetadata | undefined {
+    const tmdbEpisode = series.tmdbSeries?.seasons
+      ?.find((season) => season.season_number === seasonNumber)
+      ?.episodes?.find((episode) => episode.episode_number === episodeNumber);
+    if (!tmdbEpisode) return undefined;
+
+    return {
+      seriesTmdbId: series.tmdbId,
+      seasonNumber,
+      episodeNumber,
+      name: tmdbEpisode.name,
+      overview: tmdbEpisode.overview || undefined,
+      airDate: tmdbEpisode.air_date,
+      runtime: tmdbEpisode.runtime,
+      stillPath: tmdbEpisode.still_path ?? undefined,
+      voteAverage: tmdbEpisode.vote_average,
+      tmdbEpisode,
+    };
+  }
 }

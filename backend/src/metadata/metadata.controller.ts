@@ -3,13 +3,18 @@ import {
   Get,
   NotFoundException,
   Param,
+  ParseIntPipe,
   Post,
   UseGuards,
 } from '@nestjs/common';
 import { UserAccessControl } from '../auth/auth.guard.js';
 import { MetadataService } from './metadata.service.js';
 import { ApiOkResponse, ApiTags } from '@nestjs/swagger';
-import { MovieMetadata, SeriesMetadata } from './metadata.entity.js';
+import {
+  EpisodeMetadata,
+  MovieMetadata,
+  SeriesMetadata,
+} from './metadata.entity.js';
 
 @ApiTags('metadata')
 @Controller('metadata')
@@ -40,6 +45,29 @@ export class MetadataController {
     }
 
     return series;
+  }
+
+  @UseGuards(UserAccessControl)
+  @Get('series/:tmdbId/seasons/:season/episodes/:episode')
+  @ApiOkResponse({ type: EpisodeMetadata })
+  async getEpisode(
+    @Param('tmdbId') tmdbId: string,
+    @Param('season', ParseIntPipe) season: number,
+    @Param('episode', ParseIntPipe) episode: number,
+  ): Promise<EpisodeMetadata> {
+    const metadata = await this.metadataService.getEpisodeByTmdbId({
+      tmdbId,
+      season,
+      episode,
+    });
+
+    if (!metadata) {
+      throw new NotFoundException(
+        `Series ${tmdbId} has no episode S${season}E${episode}`,
+      );
+    }
+
+    return metadata;
   }
 
   @UseGuards(UserAccessControl)
