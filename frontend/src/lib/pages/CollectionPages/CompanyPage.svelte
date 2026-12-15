@@ -20,6 +20,7 @@
 <CollectionPage
 	items={items.data ?? []}
 	loading={items.isLoading}
+	query={items}
 	title={companyName}
 	subtitle="Production Company"
 >

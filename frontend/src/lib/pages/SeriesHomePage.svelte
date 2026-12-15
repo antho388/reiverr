@@ -1,4 +1,5 @@
 <script lang="ts">
+	import QueryStatus from '$lib/components/QueryStatus.svelte';
 	import { networksList } from '$lib/components/Collection/collections';
 	import NetworkCard from '$lib/components/Collection/NetworkCard.svelte';
 	import Container from '$lib/components/Container.svelte';
@@ -59,6 +60,11 @@
 		<TmdbSeriesHeroShowcase series={showcase} />
 	</Container>
 	<div class="my-16 space-y-8 relative z-10" style={$visibleStyle}>
+		<QueryStatus
+			class="mx-32"
+			queries={[trendingQuery, nowStreamingQuery, upcomingQuery]}
+			what="the series"
+		/>
 		{#if continueWatching.data?.length}
 			<Carousel scrollClass="px-32" onEnter={scrollIntoView({ top: 128 })}>
 				{#snippet header()}

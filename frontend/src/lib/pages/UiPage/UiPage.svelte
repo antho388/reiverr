@@ -23,6 +23,7 @@
 	import PlayButton from '$lib/components/PlayButton.svelte';
 	import ProgressBar from '$lib/components/ProgressBar.svelte';
 	import QuickNav from '$lib/components/QuickNav.svelte';
+	import QueryStatus from '$lib/components/QueryStatus.svelte';
 	import RequestRow from '$lib/components/RequestRow.svelte';
 	import { LETTERS } from '$lib/utils';
 	import RowCheckbox from '$lib/components/RowCheckbox.svelte';
@@ -691,6 +692,33 @@
 			<StorageQuota quotaBytes={50 * GIGABYTE} usedBytes={12.5 * GIGABYTE} />
 			<StorageQuota quotaBytes={50 * GIGABYTE} usedBytes={49.2 * GIGABYTE} />
 			<StorageQuota quotaBytes={50 * GIGABYTE} usedBytes={52.3 * GIGABYTE} />
+		</div>
+	</section>
+
+	<section class="space-y-8">
+		<h2 class="h2">Loading, errors and nothing to show</h2>
+		<div class="flex space-x-16 items-start">
+			<QueryStatus
+				queries={[{ isPending: true, isError: false, error: null, refetch: async () => {} }]}
+			/>
+			<QueryStatus
+				what="the movies"
+				queries={[
+					{
+						isPending: false,
+						isError: true,
+						error: new Error('Failed to fetch'),
+						refetch: async () => {}
+					}
+				]}
+			/>
+			<QueryStatus
+				empty
+				emptyText="No titles match your search."
+				queries={[
+					{ isPending: false, isError: false, error: null, data: [], refetch: async () => {} }
+				]}
+			/>
 		</div>
 	</section>
 

@@ -1,4 +1,5 @@
 <script lang="ts">
+	import QueryStatus from '$lib/components/QueryStatus.svelte';
 	import Container from '$components/Container.svelte';
 	import type { SeasonEpisodeDto } from '$lib/apis/reiverr/reiverr.openapi';
 	import { backgroundContext } from '$lib/components/GlobalBackground/background-stack.store';
@@ -119,4 +120,13 @@
 			</Container>
 		</HeroCarousel>
 	</Container>
+{:else}
+	<div class="p-32">
+		<QueryStatus
+			queries={[tmdbSeries]}
+			what="this episode"
+			empty={!!tmdbSeries.data}
+			emptyText="This episode is not in the series any more."
+		/>
+	</div>
 {/if}

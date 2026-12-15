@@ -1,4 +1,5 @@
 <script lang="ts">
+	import QueryStatus from '$lib/components/QueryStatus.svelte';
 	import TmdbCard from '$lib/components/Card/TmdbCard.svelte';
 	import CardGrid from '$lib/components/CardGrid.svelte';
 	import Container from '$lib/components/Container.svelte';
@@ -14,6 +15,8 @@
 		subtitle?: string;
 		items: ComponentProps<typeof TmdbCard>['item'][];
 		loading?: boolean;
+		/** The query of the items, whose failure is shown in place of them */
+		query?: ComponentProps<typeof QueryStatus>['queries'][number];
 		header?: Snippet;
 		headerCompact?: Snippet;
 		footer?: Snippet;
@@ -24,6 +27,7 @@
 		subtitle = '',
 		items,
 		loading = false,
+		query,
 		header,
 		headerCompact,
 		footer
@@ -49,9 +53,10 @@
 	{/if}
 
 	<div class="flex-1 pt-16" use:registerScroll>
-		{#if loading && !items.length}
-			<div class="flex flex-col items-center justify-center h-full">
-				<h2 class="h-ghost">Loading...</h2>
+		{#if query?.isError || (loading && !items.length)}
+			<div class="flex flex-col items-center justify-center h-full px-32">
+				<QueryStatus queries={query ? [query] : []} what={title} />
+				{#if !query}<h2 class="h-ghost">Loading...</h2>{/if}
 			</div>
 		{:else if items.length}
 			<CardGrid>

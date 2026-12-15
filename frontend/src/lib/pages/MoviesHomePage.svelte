@@ -1,4 +1,5 @@
 <script lang="ts">
+	import QueryStatus from '$lib/components/QueryStatus.svelte';
 	import CollectionCard from '$lib/components/Collection/CollectionCard.svelte';
 	import { collectionsList, companiesList } from '$lib/components/Collection/collections';
 	import CompanyCard from '$lib/components/Collection/CompanyCard.svelte';
@@ -75,6 +76,11 @@
 		<TmdbMoviesHeroShowcase movies={showcase} />
 	</Container>
 	<div class="my-16 space-y-8 relative z-10" style={$visibleStyle}>
+		<QueryStatus
+			class="mx-32"
+			queries={[trendingQuery, digitalReleasesQuery, upcomingQuery]}
+			what="the movies"
+		/>
 		{#if continueWatching.data?.length}
 			<Carousel scrollClass="px-32" onEnter={scrollIntoView({ top: 128 })}>
 				{#snippet header()}

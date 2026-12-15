@@ -1,4 +1,5 @@
 <script lang="ts">
+	import QueryStatus from '$lib/components/QueryStatus.svelte';
 	import Container from '$components/Container.svelte';
 	import { scrollIntoView, Selectable } from '$lib/selectable';
 	import classNames from 'classnames';
@@ -66,12 +67,20 @@
 		</Container>
 	</Container>
 	<div class="min-h-0 overflow-y-auto scrollbar-hide pt-4">
-		{#if !!searchQuery && results.data}
+		{#if !!searchQuery && results.data?.length}
 			<CardGrid class="px-4">
 				{#each results.data as item}
 					<TmdbCard {item} onEnter={scrollIntoView({ vertical: 128 })} />
 				{/each}
 			</CardGrid>
+		{:else if searchQuery}
+			<QueryStatus
+				class="px-4"
+				queries={[results]}
+				what="the results"
+				empty={results.data?.length === 0}
+				emptyText="No titles match your search."
+			/>
 		{/if}
 	</div>
 </div>

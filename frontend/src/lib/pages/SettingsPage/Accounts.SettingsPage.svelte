@@ -1,4 +1,5 @@
 <script lang="ts">
+	import QueryStatus from '$lib/components/QueryStatus.svelte';
 	import Container from '$components/Container.svelte';
 	import { usePageQuery } from '$lib/queries/page-query';
 	import { usersQueries } from '$lib/queries/users.queries';
@@ -50,5 +51,7 @@
 				{/snippet}
 			</SelectField>
 		</Container>
+	{:else}
+		<QueryStatus queries={[accounts]} what="the accounts" />
 	{/if}
 </Container>

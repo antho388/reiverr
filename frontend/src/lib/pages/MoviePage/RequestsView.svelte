@@ -1,4 +1,5 @@
 <script lang="ts">
+	import QueryStatus from '$lib/components/QueryStatus.svelte';
 	import Container from '$lib/components/Container.svelte';
 	import FloatingIconButton from '$lib/components/FloatingIconButton.svelte';
 	import SelectDialog from '$lib/components/Dialog/SelectDialog.svelte';
@@ -191,13 +192,7 @@
 					{name}
 				</RequestRow>
 			{:else}
-				<div class="h-ghost m-auto">
-					{#if tmdbMovie.isLoading}
-						Loading...
-					{:else}
-						Could not load movie.
-					{/if}
-				</div>
+				<QueryStatus class="m-auto" queries={[tmdbMovie]} what="the movie" />
 			{/if}
 		</Container>
 	</Container>

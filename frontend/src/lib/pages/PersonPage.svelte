@@ -1,4 +1,5 @@
 <script lang="ts">
+	import QueryStatus from '$lib/components/QueryStatus.svelte';
 	import type { TmdbItemDto } from '$lib/apis/reiverr/reiverr.openapi';
 	import type { TmdbPersonFull } from '$lib/apis/tmdb/tmdb-api';
 	import { backgroundContext } from '$lib/components/GlobalBackground/background-stack.store';
@@ -81,4 +82,8 @@
 			</div>
 		{/snippet}
 	</CollectionPage>
+{:else}
+	<div class="p-32">
+		<QueryStatus queries={[personQuery]} what="this person" />
+	</div>
 {/if}

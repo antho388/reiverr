@@ -1,4 +1,5 @@
 <script lang="ts">
+	import QueryStatus from '$lib/components/QueryStatus.svelte';
 	import type { EpisodeRefDto, RequestRuleDto } from '$lib/apis/reiverr/reiverr.openapi';
 	import Container from '$lib/components/Container.svelte';
 	import FloatingIconButton from '$lib/components/FloatingIconButton.svelte';
@@ -279,13 +280,13 @@
 				{/each}
 			</Container>
 		{:else}
-			<div class="h-ghost m-auto">
-				{#if tmdbSeries.isPending || userData.isPending}
-					Loading...
-				{:else}
-					Could not load series.
-				{/if}
-			</div>
+			<QueryStatus
+				class="m-auto"
+				queries={[tmdbSeries, userData, requests]}
+				what="the episodes"
+				empty={!!tmdbSeries.data && !seasons.length}
+				emptyText="This series has no episodes yet."
+			/>
 		{/if}
 	</Container>
 </Container>

@@ -1,4 +1,5 @@
 <script lang="ts">
+	import QueryStatus from '$lib/components/QueryStatus.svelte';
 	import Container from '$components/Container.svelte';
 	import type { LibraryFolderDto, LibrarySettingsDto } from '$lib/apis/reiverr/reiverr.openapi';
 	import { libraryQueries, updateLibrarySettings } from '$lib/queries/library.queries';
@@ -223,5 +224,7 @@
 		>
 			Save Disk Limit
 		</Button>
+	{:else}
+		<QueryStatus queries={[settingsQuery]} what="the library settings" />
 	{/if}
 </Container>

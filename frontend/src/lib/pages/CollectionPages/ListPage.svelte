@@ -20,6 +20,7 @@
 <CollectionPage
 	items={items.data ?? []}
 	loading={items.isLoading}
+	query={items}
 	title={collectionName}
 	subtitle="Collection"
 >
