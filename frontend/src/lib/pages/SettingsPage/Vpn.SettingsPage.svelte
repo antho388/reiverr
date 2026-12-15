@@ -43,12 +43,12 @@
 	function countriesOf(servers: VpnServerDto[]) {
 		const byCode: Record<string, { code: string; name: string; servers: number }> = {};
 		for (const server of servers) {
-			byCode[server.countryCode] ??= {
+			const country = (byCode[server.countryCode] ??= {
 				code: server.countryCode,
 				name: server.country,
 				servers: 0
-			};
-			byCode[server.countryCode].servers++;
+			});
+			country.servers++;
 		}
 		return Object.values(byCode).sort((a, b) => b.servers - a.servers);
 	}

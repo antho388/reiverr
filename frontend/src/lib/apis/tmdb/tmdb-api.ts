@@ -850,12 +850,13 @@ export class TmdbApi implements Api<paths> {
 			})
 			.then((res) => res.data);
 
-	getAccountDetails = () => {
+	getAccountDetails = (): Promise<TmdbAccountDetails | undefined> | undefined => {
 		const userId = this.getUserId();
 		if (!userId) return undefined;
 
 		return (
 			this.getClient4l()
+				// The generated v4 schema has no account details route
 				// @ts-ignore
 				?.GET('/4/account/{account_object_id}', {
 					params: {
@@ -864,9 +865,16 @@ export class TmdbApi implements Api<paths> {
 						}
 					}
 				})
-				.then((res) => res.data)
+				.then((res) => res.data as TmdbAccountDetails | undefined)
 		);
 	};
+}
+
+/** What the TMDB account route answers, of what the app reads */
+export interface TmdbAccountDetails {
+	id?: string;
+	username?: string;
+	name?: string;
 }
 
 /** @deprecated */

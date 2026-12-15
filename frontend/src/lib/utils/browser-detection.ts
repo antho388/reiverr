@@ -112,7 +112,7 @@ export function safariVersion(): number | undefined {
 	// like "Version/13.0" indicating the major Safari or iOS version.
 	let match = userAgent.match(/Version\/(\d+)/);
 
-	if (match) {
+	if (match?.[1]) {
 		return Number.parseInt(match[1], /* base= */ 10);
 	}
 
@@ -120,7 +120,7 @@ export function safariVersion(): number | undefined {
 	// "OS 13_3" indicating the major & minor iOS version.
 	match = userAgent.match(/OS (\d+)(?:_\d+)?/);
 
-	if (match) {
+	if (match?.[1]) {
 		return Number.parseInt(match[1], /* base= */ 10);
 	}
 }
