@@ -156,6 +156,8 @@ The build has only been tested in an Android TV emulator. If you have a real TV,
 
 Each release has a ready-built `Reiverr.apk` on the [releases page](https://github.com/aleksilassila/reiverr/releases). Download it on the TV with a downloader app and allow that app to install unknown apps, or install it from a computer with `adb install -r Reiverr.apk`. Fire TV models running Vega OS (the Fire TV Stick 4K Select and some newer Fire TV Stick HD models) cannot install Android apps.
 
+The latest build of the `dev` branch is on the `android-dev` prerelease, at the same address after every push: `https://github.com/<owner>/<repo>/releases/download/android-dev/Reiverr.apk`. It is signed with the same key as the releases, so it installs over them and they over it.
+
 In the emulator, files with Dolby (AC-3, E-AC-3) or DTS audio play without sound, and 10-bit HEVC (x265) video plays without a picture. If you try such files on a real TV, let me know how they play.
 
 To build the APK yourself, `npm run build:android` builds the app in Docker and writes `android/Reiverr.apk`, which can be sideloaded on an Android TV or Fire TV device, or installed in the Android TV emulator of Android Studio with `adb install -r android/Reiverr.apk` (from inside the emulator, a backend on the same computer is at `http://10.0.2.2:9494`). To install it on a TV over the network:

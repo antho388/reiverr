@@ -1,7 +1,8 @@
 name: Build Android
 
 # Builds the Android TV app and signs it with the release key. When a release is published, the APK is attached
-# to it; a manual run only keeps it as an artifact of the run.
+# to it; a push to dev replaces the APK of the android-dev prerelease, the build of the latest dev commit; a manual
+# run only keeps it as an artifact of the run.
 #
 # Repository secrets (Settings > Secrets and variables > Actions):
 # - ANDROID_KEYSTORE_BASE64: the keystore as base64, `base64 -w0 android/keystore/reiverr.jks`
@@ -11,7 +12,15 @@ name: Build Android
 on:
   release:
     types: [published]
+  push:
+    branches:
+      - dev
   workflow_dispatch:
+
+# A newer push to dev makes an older build of it stale
+concurrency:
+  group: android-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'push' }}
 
 jobs:
   apk:
@@ -66,3 +75,20 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           TAG: ${{ github.event.release.tag_name }}
         run: gh release upload "$TAG" android/Reiverr.apk --clobber --repo "$GITHUB_REPOSITORY"
+
+      # The tag follows the latest build of dev, and the prerelease keeps one APK, under a fixed download URL:
+      # https://github.com/<owner>/<repo>/releases/download/android-dev/Reiverr.apk
+      - name: Publish the dev build
+        if: github.event_name == 'push' && github.ref == 'refs/heads/dev'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git tag -f android-dev "$GITHUB_SHA"
+          git push -f origin refs/tags/android-dev
+          notes="Android TV build of dev at ${GITHUB_SHA::7}. Not a release: it changes with every push to dev."
+          if gh release view android-dev --repo "$GITHUB_REPOSITORY" > /dev/null 2>&1; then
+            gh release edit android-dev --repo "$GITHUB_REPOSITORY" --prerelease --notes "$notes"
+          else
+            gh release create android-dev --repo "$GITHUB_REPOSITORY" --prerelease --title "Android TV (dev)" --notes "$notes"
+          fi
+          gh release upload android-dev android/Reiverr.apk --clobber --repo "$GITHUB_REPOSITORY"
