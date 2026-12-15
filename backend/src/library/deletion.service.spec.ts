@@ -16,6 +16,7 @@ import {
   INFO_HASH,
   LibraryFixture,
   TMDB_ID,
+  RUNS_AS_ROOT,
 } from '../../test/library-fixture.js';
 import { MediaType } from '../common/common.dto.js';
 import { Job } from '../jobs/job.entity.js';
@@ -287,32 +288,40 @@ describe('DeletionService', () => {
           deletion.deleteLibraryEntries(target, paths, 'a test', filesGone),
         );
 
-      it('deletes what it can and reports what it cannot', async () => {
-        const kept = write(`tv/${SHOW}/Season 1/Test Show - S01E01.mkv`);
-        write('tv/Unknown/notes.txt');
-        await scanSeries();
-        const locked = path.dirname(kept);
-        chmodSync(locked, 0o555);
+      it.skipIf(RUNS_AS_ROOT)(
+        'deletes what it can and reports what it cannot',
+        async () => {
+          const kept = write(`tv/${SHOW}/Season 1/Test Show - S01E01.mkv`);
+          write('tv/Unknown/notes.txt');
+          await scanSeries();
+          const locked = path.dirname(kept);
+          chmodSync(locked, 0o555);
 
-        try {
-          expect(
-            await deleteEntries([`${SHOW}/Season 1`, 'Unknown/notes.txt']),
-          ).toEqual({
-            deleted: 1,
-            failed: [
-              { path: `${SHOW}/Season 1`, error: 'EACCES: permission denied' },
-            ],
-          });
-        } finally {
-          chmodSync(locked, 0o755);
-        }
-        expect(existsSync(kept)).toBe(true);
-        expect(existsSync(path.join(folder, 'Unknown/notes.txt'))).toBe(false);
-        expect((await indexed()).map((file) => file.path)).toEqual([kept]);
-        expect(await logged()).toEqual([
-          `Deleted "${path.join(folder, 'Unknown/notes.txt')}": a test`,
-        ]);
-      });
+          try {
+            expect(
+              await deleteEntries([`${SHOW}/Season 1`, 'Unknown/notes.txt']),
+            ).toEqual({
+              deleted: 1,
+              failed: [
+                {
+                  path: `${SHOW}/Season 1`,
+                  error: 'EACCES: permission denied',
+                },
+              ],
+            });
+          } finally {
+            chmodSync(locked, 0o755);
+          }
+          expect(existsSync(kept)).toBe(true);
+          expect(existsSync(path.join(folder, 'Unknown/notes.txt'))).toBe(
+            false,
+          );
+          expect((await indexed()).map((file) => file.path)).toEqual([kept]);
+          expect(await logged()).toEqual([
+            `Deleted "${path.join(folder, 'Unknown/notes.txt')}": a test`,
+          ]);
+        },
+      );
 
       it('answers only for a library folder', async () => {
         await expect(deleteEntries(['tv'], root)).rejects.toThrow(

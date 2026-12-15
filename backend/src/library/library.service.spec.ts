@@ -17,6 +17,7 @@ import {
   createLibraryFixture,
   INFO_HASH,
   LibraryFixture,
+  RUNS_AS_ROOT,
 } from '../../test/library-fixture.js';
 import { DeletionService } from './deletion.service.js';
 import { CleanupSchedule } from './library.dto.js';
@@ -333,27 +334,30 @@ describe('LibraryService', () => {
       ]);
     });
 
-    it('lists a directory that it cannot read and goes on', async () => {
-      write('tv/Locked/secret.mkv');
-      write('tv/Open/notes.txt');
-      const locked = path.join(folder, 'Locked');
-      chmodSync(locked, 0o000);
+    it.skipIf(RUNS_AS_ROOT)(
+      'lists a directory that it cannot read and goes on',
+      async () => {
+        write('tv/Locked/secret.mkv');
+        write('tv/Open/notes.txt');
+        const locked = path.join(folder, 'Locked');
+        chmodSync(locked, 0o000);
 
-      try {
-        expect(await entries()).toEqual([
-          {
-            path: 'Locked',
-            isDirectory: true,
-            size: 0,
-            error: 'EACCES: permission denied',
-          },
-          { path: 'Open', isDirectory: true, size: 0 },
-          { path: 'Open/notes.txt', isDirectory: false, size: 5 },
-        ]);
-      } finally {
-        chmodSync(locked, 0o755);
-      }
-    });
+        try {
+          expect(await entries()).toEqual([
+            {
+              path: 'Locked',
+              isDirectory: true,
+              size: 0,
+              error: 'EACCES: permission denied',
+            },
+            { path: 'Open', isDirectory: true, size: 0 },
+            { path: 'Open/notes.txt', isDirectory: false, size: 5 },
+          ]);
+        } finally {
+          chmodSync(locked, 0o755);
+        }
+      },
+    );
 
     it('answers only for a library folder', async () => {
       await expect(

@@ -12,6 +12,7 @@ import {
   createLibraryFixture,
   LibraryFixture,
   TMDB_ID,
+  RUNS_AS_ROOT,
 } from '../../test/library-fixture.js';
 import { MediaType } from '../common/common.dto.js';
 import { Job } from '../jobs/job.entity.js';
@@ -315,34 +316,37 @@ describe('ScanService', () => {
         expect(await indexed()).toEqual([before]);
       });
 
-      it('reports a directory it cannot read and keeps what is indexed in it', async () => {
-        const locked = write(
-          'tv/Test Show (2020) [tmdbid-100]/Season 1/Test Show - S01E01.mkv',
-        );
-        write(
-          'tv/Test Show (2020) [tmdbid-100]/Season 2/Test Show - S02E01.mkv',
-        );
-        await scanFolder();
-        chmodSync(path.dirname(locked), 0o000);
+      it.skipIf(RUNS_AS_ROOT)(
+        'reports a directory it cannot read and keeps what is indexed in it',
+        async () => {
+          const locked = write(
+            'tv/Test Show (2020) [tmdbid-100]/Season 1/Test Show - S01E01.mkv',
+          );
+          write(
+            'tv/Test Show (2020) [tmdbid-100]/Season 2/Test Show - S02E01.mkv',
+          );
+          await scanFolder();
+          chmodSync(path.dirname(locked), 0o000);
 
-        try {
-          expect(await scanFolder()).toEqual({
-            added: 0,
-            updated: 0,
-            forgotten: 0,
-            unresolved: [],
-            failed: [
-              {
-                path: 'Test Show (2020) [tmdbid-100]/Season 1',
-                error: 'EACCES: permission denied',
-              },
-            ],
-          });
-          expect(await indexed()).toHaveLength(2);
-        } finally {
-          chmodSync(path.dirname(locked), 0o755);
-        }
-      });
+          try {
+            expect(await scanFolder()).toEqual({
+              added: 0,
+              updated: 0,
+              forgotten: 0,
+              unresolved: [],
+              failed: [
+                {
+                  path: 'Test Show (2020) [tmdbid-100]/Season 1',
+                  error: 'EACCES: permission denied',
+                },
+              ],
+            });
+            expect(await indexed()).toHaveLength(2);
+          } finally {
+            chmodSync(path.dirname(locked), 0o755);
+          }
+        },
+      );
 
       it('refuses a folder that is not available unless forced, which forgets everything in it', async () => {
         write(

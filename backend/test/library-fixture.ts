@@ -24,6 +24,11 @@ import { transactional } from '../src/common/transaction.utils.js';
 export const TMDB_ID = '100';
 export const MOVIE_ID = '200';
 export const INFO_HASH = 'a1b2c3d4e5f60718293a4b5c6d7e8f9012345678';
+/**
+ * Root reads and deletes whatever the permissions say, so the cases that
+ * make a directory unreadable with chmod cannot fail as root (in a container)
+ */
+export const RUNS_AS_ROOT = process.getuid?.() === 0;
 
 export type LibraryFixture = Awaited<ReturnType<typeof createLibraryFixture>>;
 
