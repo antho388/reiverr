@@ -1,8 +1,8 @@
 name: Build Android
 
 # Builds the Android TV app and signs it with the release key. When a release is published, the APK is attached
-# to it; a push to dev replaces the APK of the android-dev prerelease, the build of the latest dev commit; a manual
-# run only keeps it as an artifact of the run.
+# to it; a push to dev, or a manual run on dev, replaces the APK of the android-dev prerelease, the build of the
+# latest dev commit; a manual run on another branch only keeps it as an artifact of the run.
 #
 # Repository secrets (Settings > Secrets and variables > Actions):
 # - ANDROID_KEYSTORE_BASE64: the keystore as base64, `base64 -w0 android/keystore/reiverr.jks`
@@ -79,7 +79,7 @@ jobs:
       # The tag follows the latest build of dev, and the prerelease keeps one APK, under a fixed download URL:
       # https://github.com/<owner>/<repo>/releases/download/android-dev/Reiverr.apk
       - name: Publish the dev build
-        if: github.event_name == 'push' && github.ref == 'refs/heads/dev'
+        if: github.event_name != 'release' && github.ref == 'refs/heads/dev'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
