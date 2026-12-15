@@ -189,12 +189,29 @@ describe('Series downloads (e2e)', () => {
 
   const sourcesUrl = `/me/requests/series/${TMDB_ID}/sources`;
 
-  const signIn = (name: string): Promise<TestUser> =>
-    request(app.getHttpServer())
+  // These cases select their releases themselves: the server chooses none
+  const signIn = async (
+    name: string,
+    releases: 'auto' | 'manual' = 'manual',
+  ): Promise<TestUser> => {
+    const user: TestUser = await request(app.getHttpServer())
       .post('/auth')
       .send({ name, password: 'password' })
       .expect(200)
       .then((res) => ({ id: res.body.user.id, token: res.body.accessToken }));
+    await api('put', `/users/${user.id}`, user)
+      .send({
+        settings: {
+          autoplayTrailers: true,
+          language: 'en',
+          animationDuration: 300,
+          tmdb: { sessionId: '', userId: '' },
+          releases: { mode: releases, quality: '1080p', audio: 'language' },
+        },
+      })
+      .expect(200);
+    return user;
+  };
 
   const getMediaFiles = (user = admin): Promise<MediaFileDto[]> =>
     api('get', `/library/series/${TMDB_ID}/media-files`, user)
@@ -1655,5 +1672,28 @@ describe('Series downloads (e2e)', () => {
       requested: false,
       onDisk: false,
     });
+  });
+
+  it('chooses a release for the requests of a user who leaves the choice to the server', async () => {
+    await api('post', '/users')
+      .send({ name: 'auto', password: 'password', isAdmin: false })
+      .expect(201);
+    const auto = await signIn('auto', 'auto');
+
+    // Several episodes of a season are looked for as a season pack first
+    await setRequested([1, 2, 3], true, { user: auto });
+    await settle();
+
+    expect((await getRequests(auto)).sources).toEqual([
+      expect.objectContaining({
+        season: 1,
+        episode: 0,
+        release: expect.objectContaining({ infoHash: PACK }),
+      }),
+    ]);
+
+    await setRequested([1, 2, 3], false, { user: auto });
+    await clearSelection(1, 0, auto).expect(200);
+    await settle();
   });
 });

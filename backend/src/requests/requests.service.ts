@@ -615,6 +615,13 @@ export class RequestsService implements OnModuleInit {
       tx,
       requests.map((request) => request.id),
     );
+    // A request without a source gets one chosen, when its user leaves the choice to the server
+    for (const season of new Set(requests.map((request) => request.season))) {
+      await this.jobs.enqueue(tx, 'requests.selectSources', {
+        ...pair,
+        season,
+      });
+    }
   }
 
   /**

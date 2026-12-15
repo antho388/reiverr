@@ -21,6 +21,7 @@
 	import Accounts from './Accounts.SettingsPage.svelte';
 	import Downloads from './Downloads.SettingsPage.svelte';
 	import Vpn from './Vpn.SettingsPage.svelte';
+	import Releases from './Releases.SettingsPage.svelte';
 	import Library from './Library.SettingsPage.svelte';
 	interface Props {
 		class?: string;
@@ -171,6 +172,8 @@
 						{/snippet}
 					</TmdbIntegration>
 				</Container>
+
+				<Releases />
 			</Tab>
 
 			<Tab {...tab.props} tab={Tabs.Device} class="space-y-16 pb-16">

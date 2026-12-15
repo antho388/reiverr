@@ -17,11 +17,19 @@ export interface TmdbSettings {
   username?: string;
 }
 
+export interface ReleasePreferencesDto {
+  mode: "auto" | "manual";
+  quality: "2160p" | "1080p" | "720p";
+  /** language: the audio of the user's language first; multi: releases with several audio tracks first */
+  audio: "language" | "multi";
+}
+
 export interface UserSettingsDto {
   autoplayTrailers: boolean;
   language: string;
   animationDuration: number;
   tmdb: TmdbSettings;
+  releases?: ReleasePreferencesDto;
 }
 
 export interface UserDto {
@@ -1221,6 +1229,22 @@ export interface SeriesMetadataDto {
   updatedAt: string;
 }
 
+export interface EpisodeMetadata {
+  /** The TMDB id of the series */
+  seriesTmdbId: string;
+  seasonNumber: number;
+  episodeNumber: number;
+  name?: string;
+  overview?: string;
+  /** As TMDB gives it, YYYY-MM-DD */
+  airDate?: string;
+  /** Minutes */
+  runtime?: number;
+  stillPath?: string;
+  voteAverage?: number;
+  tmdbEpisode: SeasonEpisodeDto;
+}
+
 export interface PlayStateDto {
   id: string;
   tmdbId: number;
@@ -2170,6 +2194,26 @@ export class Api<
     getSeries: (tmdbId: string, params: RequestParams = {}) =>
       this.request<SeriesMetadataDto, any>({
         path: `/api/metadata/series/${tmdbId}`,
+        method: "GET",
+        format: "json",
+        ...params,
+      }),
+
+    /**
+     * No description
+     *
+     * @tags metadata
+     * @name GetEpisode
+     * @request GET:/api/metadata/series/{tmdbId}/seasons/{season}/episodes/{episode}
+     */
+    getEpisode: (
+      tmdbId: string,
+      season: number,
+      episode: number,
+      params: RequestParams = {},
+    ) =>
+      this.request<EpisodeMetadata, any>({
+        path: `/api/metadata/series/${tmdbId}/seasons/${season}/episodes/${episode}`,
         method: "GET",
         format: "json",
         ...params,
@@ -3368,16 +3412,6 @@ export class Api<
         status?: "unwatched" | "watched" | "continue-watching";
         /** Whether what the user would watch next is on disk */
         availability?: "available" | "unavailable";
-        order?:
-          | "date-added"
-          | "name"
-          | "first-release-date"
-          | "last-release-date"
-          | "last-played";
-        /** Without it, the direction natural to the order */
-        direction?: "asc" | "desc";
-        page?: number;
-        itemsPerPage?: number;
         /** Titles whose name starts with the letter; '#' for a name that starts with none */
         letter?:
           | "#"
@@ -3407,6 +3441,16 @@ export class Api<
           | "X"
           | "Y"
           | "Z";
+        order?:
+          | "date-added"
+          | "name"
+          | "first-release-date"
+          | "last-release-date"
+          | "last-played";
+        /** Without it, the direction natural to the order */
+        direction?: "asc" | "desc";
+        page?: number;
+        itemsPerPage?: number;
       },
       params: RequestParams = {},
     ) =>
@@ -3435,9 +3479,6 @@ export class Api<
         mediaType?: "movie" | "series";
         /** Torrents a request of the user waits for; without it, every torrent that is downloading */
         status?: "requested";
-        order?: "size" | "name" | "added";
-        /** Without it, the direction natural to the order */
-        direction?: "asc" | "desc";
         /** Titles whose name starts with the letter; '#' for a name that starts with none */
         letter?:
           | "#"
@@ -3467,6 +3508,9 @@ export class Api<
           | "X"
           | "Y"
           | "Z";
+        order?: "size" | "name" | "added";
+        /** Without it, the direction natural to the order */
+        direction?: "asc" | "desc";
       },
       params: RequestParams = {},
     ) =>
@@ -3490,12 +3534,6 @@ export class Api<
         mediaType?: "movie" | "series";
         /** Titles a request of the user has a file of; without it, every title with files */
         status?: "requested";
-        /** By what the user's requests hold with the requested status, by every file of the title without */
-        order?: "size" | "name" | "added";
-        /** Without it, the direction natural to the order */
-        direction?: "asc" | "desc";
-        page?: number;
-        itemsPerPage?: number;
         /** Titles whose name starts with the letter; '#' for a name that starts with none */
         letter?:
           | "#"
@@ -3525,6 +3563,12 @@ export class Api<
           | "X"
           | "Y"
           | "Z";
+        /** By what the user's requests hold with the requested status, by every file of the title without */
+        order?: "size" | "name" | "added";
+        /** Without it, the direction natural to the order */
+        direction?: "asc" | "desc";
+        page?: number;
+        itemsPerPage?: number;
       },
       params: RequestParams = {},
     ) =>

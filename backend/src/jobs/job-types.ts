@@ -19,6 +19,8 @@ export interface JobPayloads {
   'downloads.reconcileTorrent': { infoHash: string };
   'requests.reconcileRequests': Pair;
   'requests.reconcileBinding': { requestId: string };
+  /** Chooses a release for the requests of a season of a user, or of a movie at season 0, that have no source */
+  'requests.selectSources': Pair & { season: number };
   'requests.importTorrentItem': { infoHash: string; torrentItemId: string };
   'requests.sweepRequests': Record<string, never>;
   'library.scanTitle': Title;
@@ -47,6 +49,11 @@ export const JOB_KEYS: {
   // became watched
   'requests.reconcileRequests': ({ userId, mediaType, tmdbId }) => ({
     dedupe: `requests.reconcileRequests:${userId}:${mediaType}:${tmdbId}`,
+    lock: `pair:${userId}:${mediaType}:${tmdbId}`,
+  }),
+  // One search per season, and never at the same time as the rule of the pair
+  'requests.selectSources': ({ userId, mediaType, tmdbId, season }) => ({
+    dedupe: `requests.selectSources:${userId}:${mediaType}:${tmdbId}:${season}`,
     lock: `pair:${userId}:${mediaType}:${tmdbId}`,
   }),
   'requests.reconcileBinding': ({ requestId }) => ({

@@ -1,8 +1,16 @@
 import { EntityManager } from '@mikro-orm/sqlite';
-import { Injectable, NotFoundException } from '@nestjs/common';
+import {
+  Injectable,
+  Logger,
+  NotFoundException,
+  OnModuleInit,
+} from '@nestjs/common';
 import { MediaType, Pair } from '../common/common.dto.js';
 import { Transaction, transactional } from '../common/transaction.utils.js';
-import { IndexersService } from '../indexers/indexers.service.js';
+import { IndexersService, Release } from '../indexers/indexers.service.js';
+import { JobsService } from '../jobs/jobs.service.js';
+import { UsersService } from '../users/users.service.js';
+import { rankReleases } from './release-choice.js';
 import { MetadataService } from '../metadata/metadata.service.js';
 import { hasEpisode, hasSeason } from '../metadata/metadata.utils.js';
 import { RequestSource } from './request-source.entity.js';
@@ -21,14 +29,126 @@ export interface SelectionTarget extends Pair {
  * user selected for a movie, a season or an episode. Every change reconciles
  * the requests of the pair and has the fulfilment look at the requests in scope.
  */
+/** A season with this many requests without a source is looked for as a season pack first */
+const PACK_FIRST_FROM = 3;
+/** The best ranked releases tried, as a link of one may lead nowhere */
+const TRIES = 3;
+/** When nothing was found, the indexers are searched again after this long */
+const SEARCH_AGAIN_AFTER = 12 * 60 * 60 * 1000;
+
 @Injectable()
-export class RequestSourcesService {
+export class RequestSourcesService implements OnModuleInit {
+  private readonly logger = new Logger(RequestSourcesService.name);
+
   constructor(
     private readonly em: EntityManager,
     private readonly metadataService: MetadataService,
     private readonly indexersService: IndexersService,
     private readonly requestsService: RequestsService,
+    private readonly usersService: UsersService,
+    private readonly jobs: JobsService,
   ) {}
+
+  onModuleInit() {
+    this.jobs.define('requests.selectSources', {
+      concurrency: 2,
+      retry: true,
+      run: (payload) => this.selectSources(payload),
+    });
+  }
+
+  /**
+   * Chooses releases for the requests of a user in a season, or for a movie,
+   * that have no source, when the user leaves the choice to the server
+   * (`ReleasePreferencesDto.mode` `auto`): the best ranked of the indexers'
+   * releases by the user's quality and audio (`rankReleases`). Several
+   * requests of a season are looked for as a season pack first, a few as
+   * their episodes, each falling back to the other. What finds nothing is
+   * searched again later, as releases come out after the episodes air.
+   */
+  async selectSources(target: Pair & { season: number }): Promise<void> {
+    const { userId, mediaType, tmdbId, season } = target;
+    const { preferences, language } =
+      await this.usersService.getReleasePreferences(this.em, userId);
+    if (preferences.mode !== 'auto') return;
+
+    const missing = () =>
+      this.requestsService
+        .findRequestsWithSources(this.em, { userId, mediaType, tmdbId })
+        .then((requests) =>
+          requests.filter(
+            (request) => request.season === season && !request.source,
+          ),
+        );
+    const rank = (releases: Release[]) =>
+      rankReleases(releases, preferences, language);
+
+    let left = await missing();
+    if (!left.length) return;
+
+    if (mediaType === MediaType.Movie) {
+      await this.selectBest(
+        rank(await this.indexersService.searchMovieReleases(tmdbId)),
+        { userId, mediaType, tmdbId, season: 0, episode: 0 },
+      );
+    } else {
+      const pack = async () =>
+        this.selectBest(
+          rank(await this.indexersService.searchSeriesReleases(tmdbId, season)),
+          { userId, mediaType, tmdbId, season, episode: 0 },
+        );
+      const episodes = async () => {
+        for (const { episode } of await missing()) {
+          await this.selectBest(
+            rank(
+              await this.indexersService.searchSeriesReleases(
+                tmdbId,
+                season,
+                episode,
+              ),
+            ),
+            { userId, mediaType, tmdbId, season, episode },
+          );
+        }
+      };
+
+      if (left.length >= PACK_FIRST_FROM) {
+        if (!(await pack())) await episodes();
+      } else {
+        await episodes();
+        if ((await missing()).length) await pack();
+      }
+    }
+
+    left = await missing();
+    if (left.length) {
+      this.logger.log(
+        `No release found for ${left.length} request(s) of ${mediaType} ${tmdbId} season ${season}, searching again later`,
+      );
+      await this.jobs.enqueue(this.em, 'requests.selectSources', target, {
+        runAt: new Date(Date.now() + SEARCH_AGAIN_AFTER),
+      });
+    }
+  }
+
+  /** Selects the first of the ranked releases whose link leads somewhere */
+  private async selectBest(
+    ranked: Release[],
+    target: SelectionTarget,
+  ): Promise<boolean> {
+    for (const release of ranked.slice(0, TRIES)) {
+      try {
+        await this.selectRelease(target, release.id);
+        this.logger.log(`Chose ${release.title} for ${JSON.stringify(target)}`);
+        return true;
+      } catch (error) {
+        this.logger.warn(
+          `Could not use ${release.title}: ${(error as Error).message}`,
+        );
+      }
+    }
+    return false;
+  }
 
   /**
    * Makes a release the torrent that the requests of a user for an episode,

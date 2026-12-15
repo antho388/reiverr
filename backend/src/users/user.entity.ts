@@ -17,6 +17,31 @@ export class TmdbSettings {
   username?: string;
 }
 
+/**
+ * How releases are chosen for the requests of a user that have no source:
+ * by the server (`auto`), or by the user (`manual`)
+ */
+export class ReleasePreferencesDto {
+  @ApiProperty({ enum: ['auto', 'manual'] })
+  mode: 'auto' | 'manual';
+
+  @ApiProperty({ enum: ['2160p', '1080p', '720p'] })
+  quality: '2160p' | '1080p' | '720p';
+
+  @ApiProperty({
+    enum: ['language', 'multi'],
+    description:
+      "language: the audio of the user's language first; multi: releases with several audio tracks first",
+  })
+  audio: 'language' | 'multi';
+}
+
+export const DEFAULT_RELEASE_PREFERENCES: ReleasePreferencesDto = {
+  mode: 'auto',
+  quality: '1080p',
+  audio: 'language',
+};
+
 /** @deprecated Use UserSettings from user-settings.service.ts instead */
 export class UserSettingsDto {
   @ApiProperty({ required: true })
@@ -32,6 +57,9 @@ export class UserSettingsDto {
   // },
   @ApiProperty({ required: true, type: TmdbSettings })
   tmdb: TmdbSettings;
+
+  @ApiProperty({ required: false, type: ReleasePreferencesDto })
+  releases?: ReleasePreferencesDto;
 }
 
 /** @deprecated Use DEFAULT_USER_SETTINGS from user-settings.service.ts instead */

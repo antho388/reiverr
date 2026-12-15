@@ -6,7 +6,11 @@ import { EventsService } from '../events/events.service.js';
 import { JobsService } from '../jobs/jobs.service.js';
 import { hashPassword, verifyPassword } from './password.utils.js';
 import { CreateUserDto, UpdateUserDto, UserDto } from './user.dto.js';
-import { User } from './user.entity.js';
+import {
+  DEFAULT_RELEASE_PREFERENCES,
+  ReleasePreferencesDto,
+  User,
+} from './user.entity.js';
 
 export enum UserServiceError {
   PasswordMismatch = 'PasswordMismatch',
@@ -46,6 +50,26 @@ export class UsersService {
     );
 
     return user?.quotaBytes ?? null;
+  }
+
+  /** How releases are chosen for the user, and the language of the user, which the audio is wanted in */
+  async getReleasePreferences(
+    em: EntityManager,
+    userId: string,
+  ): Promise<{ preferences: ReleasePreferencesDto; language: string }> {
+    const user = await em.findOne(
+      User,
+      { id: userId },
+      { fields: ['settings'] },
+    );
+
+    return {
+      preferences: {
+        ...DEFAULT_RELEASE_PREFERENCES,
+        ...user?.settings?.releases,
+      },
+      language: user?.settings?.language?.slice(0, 2) || 'en',
+    };
   }
 
   // The rest
